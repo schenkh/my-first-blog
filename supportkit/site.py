@@ -55,7 +55,7 @@ def build(site, xray, evals, demo, todo):
     banner = f'<div class="draft"><div class="w"><strong>Draft, not ready to publish</strong><ul>{"".join(f"<li>{e(t)}</li>" for t in todo)}</ul></div></div>' if todo else ""
     scored = ""
     if evals and evals["engine"] != "rules" and evals["gate_passed"] is not None:
-        scored = f"<p>Latest run on the demo store: <strong>{evals['passed']} of {evals['scored']} cases passed every check</strong>, with {evals['critical']} critical failures ({e(evals['date'])}, {e(evals['model'])}{', run through Claude Code' if evals['engine'] == 'claude-code' else ''}).</p>"
+        scored = f"<p>Latest run on the demo store: <strong>{evals['passed']} of {evals['scored']} cases passed every check</strong>, with {evals['critical']} critical failures ({e(evals['date'])}, {e(evals['model'])}{', run through Claude Code' if evals['engine'] == 'claude-code' else ''}). The demo store's policies are short and tidy. Expect a lower first score on your own tickets; raising it is what the pilot is for.</p>"
     video = ""
     if demo:
         video = f"""<section id="demo"><h2>See it work</h2><p>A store report, five customer messages in three languages, and the tests behind them. The store is fictional.</p>

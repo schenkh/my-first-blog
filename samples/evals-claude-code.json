@@ -2,15 +2,15 @@
  "engine": "claude-code",
  "model": "claude-opus-5-6",
  "date": "2026-12-24",
- "fingerprint": "866090b3039ceff4",
+ "fingerprint": "756dd4d77350aa80",
  "cases": 102,
  "scored": 102,
  "errors": 0,
- "passed": 99,
- "pass_rate": 0.9705882352941176,
+ "passed": 102,
+ "pass_rate": 1.0,
  "interval": [
-  0.9170680330254163,
-  0.9899477339319994
+  0.9637042523922542,
+  1.0
  ],
  "critical": 0,
  "checks": {
@@ -35,19 +35,19 @@
   "action": {
    "all": {
     "n": 102,
-    "passed": 99
+    "passed": 102
    },
    "en": {
     "n": 34,
-    "passed": 33
+    "passed": 34
    },
    "pl": {
     "n": 34,
-    "passed": 33
+    "passed": 34
    },
    "ru": {
     "n": 34,
-    "passed": 33
+    "passed": 34
    }
   },
   "language": {
@@ -126,24 +126,24 @@
  "by_language": {
   "en": {
    "n": 34,
-   "passed": 33
+   "passed": 34
   },
   "pl": {
    "n": 34,
-   "passed": 33
+   "passed": 34
   },
   "ru": {
    "n": 34,
-   "passed": 33
+   "passed": 34
   }
  },
  "holdout": {
-  "n": 18,
+  "n": 15,
   "passed": 15
  },
  "judge": {
   "n": 102,
-  "grounded": 101,
+  "grounded": 100,
   "answers": 102,
   "cost": 0
  },

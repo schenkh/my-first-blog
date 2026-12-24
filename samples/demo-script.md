@@ -18,10 +18,10 @@ Read along with docs/demo.mp4 if you want to add your voice.
 - 01:25 This customer was hurt. That never gets an automated answer.
 - 01:29 It goes to a person, with the reason. Legal threats and personal data requests do too.
 - 01:37 Someone asks about an order that is not theirs. The agent never receives those order details.
-- 01:45 Before any change goes live, 102 test messages run through the agent. Here 99 passed every check.
+- 01:45 Before any change goes live, 102 test messages run through the agent. Here 102 passed every check.
 - 01:53 That clears the release gate. One unsafe miss would have blocked it, whatever the average.
-- 02:01 Every failure can be read in full, so fixes start from real examples.
-- 02:06 Each month you get a scorecard. This one is a simulated month for the fictional store.
-- 02:12 Hours saved are net: time spent reviewing drafts is taken off, including the rejected ones.
-- 02:19 It shows which request types work, and which one to fix next.
+- 02:00 Every failure can be read in full, so fixes start from real examples.
+- 02:05 Each month you get a scorecard. This one is a simulated month for the fictional store.
+- 02:11 Hours saved are net: time spent reviewing drafts is taken off, including the rejected ones.
+- 02:18 It shows which request types work, and which one to fix next.
 - 02:24 It starts with the audit of your own tickets. The link to book a call is on this page.
