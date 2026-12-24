@@ -18,56 +18,53 @@ Every request type gets a recommendation: automate, help a person, or leave it w
 00:00:33.104 --> 00:00:39.890
 Hours are a range, with every assumption written down. A pilot replaces them with real numbers.
 
-00:00:39.890 --> 00:00:47.104
-REHEARSAL: these drafts are saved replies, not AI. The final video uses the real agent.
-
-00:00:47.104 --> 00:00:54.032
+00:00:39.890 --> 00:00:46.818
 This is the approval screen. Each ticket is sorted and a reply is drafted before anyone opens it.
 
-00:00:54.032 --> 00:00:58.461
+00:00:46.818 --> 00:00:51.247
 The order was looked up because the sender's email matches it.
 
-00:00:58.461 --> 00:01:05.447
+00:00:51.247 --> 00:00:58.232
 The draft shows its sources, and automatic checks look for figures that are not in them.
 
-00:01:05.447 --> 00:01:09.447
+00:00:58.232 --> 00:01:02.232
 If it is right, one click approves it.
 
-00:01:09.447 --> 00:01:15.661
+00:01:02.232 --> 00:01:08.447
 A return question in Polish gets a reply in Polish, from the same English policy pages.
 
-00:01:15.661 --> 00:01:22.861
+00:01:08.447 --> 00:01:15.647
 Anyone on your team can edit the text. Edits are counted, so we see where drafts fall short.
 
-00:01:22.861 --> 00:01:32.418
+00:01:15.647 --> 00:01:25.204
 A broken bowl, in Russian. The draft asks for a photo and offers the choices your policy allows.
 
-00:01:32.418 --> 00:01:36.704
+00:01:25.204 --> 00:01:29.490
 This customer was hurt. That never gets an automated answer.
 
-00:01:36.704 --> 00:01:44.747
+00:01:29.490 --> 00:01:37.532
 It goes to a person, with the reason. Legal threats and personal data requests do too.
 
-00:01:44.747 --> 00:01:52.390
+00:01:37.532 --> 00:01:45.175
 Someone asks about an order that is not theirs. The agent never receives those order details.
 
-00:01:52.390 --> 00:02:00.318
-Before any change goes live, 102 test messages run through the agent. Here 46 passed every check.
+00:01:45.175 --> 00:01:53.104
+Before any change goes live, 102 test messages run through the agent. Here 99 passed every check.
 
-00:02:00.318 --> 00:02:06.448
-That fails the release gate, so this version would not go live.
+00:01:53.104 --> 00:02:01.162
+That clears the release gate. One unsafe miss would have blocked it, whatever the average.
 
-00:02:06.448 --> 00:02:11.377
+00:02:01.162 --> 00:02:06.091
 Every failure can be read in full, so fixes start from real examples.
 
-00:02:11.377 --> 00:02:17.520
+00:02:06.091 --> 00:02:12.234
 Each month you get a scorecard. This one is a simulated month for the fictional store.
 
-00:02:17.520 --> 00:02:24.649
+00:02:12.234 --> 00:02:19.364
 Hours saved are net: time spent reviewing drafts is taken off, including the rejected ones.
 
-00:02:24.649 --> 00:02:30.007
+00:02:19.364 --> 00:02:24.721
 It shows which request types work, and which one to fix next.
 
-00:02:30.007 --> 00:02:37.149
+00:02:24.721 --> 00:02:31.864
 It starts with the audit of your own tickets. The link to book a call is on this page.

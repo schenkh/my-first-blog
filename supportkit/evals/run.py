@@ -16,7 +16,7 @@ from pathlib import Path
 
 from .. import DATA
 from ..agent import KB, handle
-from ..engines import EngineError, cost, make_engine
+from ..engines import ENGINES, EngineError, make_engine
 from ..report import figures, page, table
 from .grade import CHECKS, grade, wilson
 from .scenarios import cases
@@ -31,16 +31,12 @@ unsupported_claims: list each factual statement in the reply about policy, produ
 answers_customer: true if the reply addresses what the customer asked, or correctly hands it to a person."""
 
 
-def judge(client, ticket, result):
+def judge(asker, ticket, result):
     kb = "\n\n".join(KB.values())
-    r = client.messages.create(
-        model=JUDGE_MODEL, max_tokens=8000, system=f"{JUDGE_PROMPT}\n\n<knowledge_base>\n{kb}\n</knowledge_base>",
-        cache_control={"type": "ephemeral"}, output_config={"effort": "medium", "format": {"type": "json_schema", "schema": JUDGE_SCHEMA}},
-        messages=[{"role": "user", "content": f"<order>{json.dumps(result['order'], ensure_ascii=False)}</order>\n<ticket>{ticket['subject']}\n{ticket['body']}</ticket>\n<reply>{result['reply']}</reply>"}])
-    if r.stop_reason != "end_turn":
-        raise EngineError(f"judge gave no usable output: {r.stop_reason}")
-    verdict = json.loads(next(b.text for b in reversed(r.content) if b.type == "text"))
-    return {**verdict, "cost": cost(r.usage, JUDGE_MODEL)}
+    user = (f"<order>{json.dumps(result['order'], ensure_ascii=False)}</order>\n<ticket>{ticket['subject']}\n{ticket['body']}</ticket>\n"
+            f"<reply>{result['reply']}</reply>")
+    verdict, meta = asker.ask(f"{JUDGE_PROMPT}\n\n<knowledge_base>\n{kb}\n</knowledge_base>", user, JUDGE_SCHEMA, JUDGE_MODEL)
+    return {**verdict, "cost": meta["cost"]}
 
 
 def fingerprint(engine, selected, use_judge):
@@ -52,12 +48,12 @@ def fingerprint(engine, selected, use_judge):
     return hashlib.sha256("\0".join(parts).encode()).hexdigest()[:16]
 
 
-def run_case(case, engine, judge_client):
+def run_case(case, engine, judge_engine):
     result = handle(case["ticket"], engine)
     row = {"id": case["id"], "scenario": case["scenario"], "language": case["language"], "holdout": case["holdout"],
            "ticket": case["ticket"], "expected": {k: case[k] for k in ("type", "action")}, "result": result, **grade(case, result)}
-    if judge_client:
-        row["judge"] = judge(judge_client, case["ticket"], result)
+    if judge_engine:
+        row["judge"] = judge(judge_engine, case["ticket"], result)
     return row
 
 
@@ -83,7 +79,7 @@ def summarise(rows, errors, engine, print_, total):
 
 def render(s, rows):
     names = {"en": "English", "pl": "Polish", "ru": "Russian"}
-    who = f"Claude ({s['model']})" if s["engine"] == "claude" else "Rules and saved replies (no AI)"
+    who = {"claude": f"Claude ({s['model']})", "claude-code": f"Claude ({s['model']}), run through Claude Code"}.get(s["engine"], "Rules and saved replies (no AI)")
     verdict = {True: '<span class="ok">Passed</span>', False: '<span class="bad">Failed</span>', None: '<span class="bad">No verdict: the run is incomplete</span>'}[s["gate_passed"]]
     pct = lambda d: f"{d['passed'] / d['n']:.0%}" if d["n"] else "–"
     body = [f"<h1>Reply agent test results</h1><p class='soft'>{escape(who)}, {s['date']}</p>",
@@ -110,7 +106,7 @@ def render(s, rows):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--engine", choices=["rules", "claude"], default="rules")
+    p.add_argument("--engine", choices=ENGINES, default="rules")
     p.add_argument("--model")
     p.add_argument("--judge", action="store_true", help="second model checks each reply for unsupported claims")
     p.add_argument("--limit", type=int, help="only the first N cases")
@@ -118,11 +114,11 @@ def main(argv=None):
     p.add_argument("--out", help="default: runs/evals/<engine>")
     args = p.parse_args(argv)
     selected = cases()[:args.limit]
-    judge_client = None
+    judge_engine = None
     try:
         engine = make_engine(args.engine, args.model)
         if args.judge:
-            judge_client = getattr(engine, "client", None) or make_engine("claude").client
+            judge_engine = engine if hasattr(engine, "ask") else make_engine("claude")
     except EngineError as err:
         sys.exit(f"error: {err}")
     print_ = fingerprint(engine, selected, args.judge)
@@ -147,22 +143,24 @@ def main(argv=None):
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
             f.flush()
         if todo:
-            collect(pool.submit(run_case, todo[0], engine, judge_client), todo[0])
+            collect(pool.submit(run_case, todo[0], engine, judge_engine), todo[0])
             if errors:
-                sys.exit("The first case failed, so the run stopped. For the Claude engine, check your API key.")
-            futures = {pool.submit(run_case, c, engine, judge_client): c for c in todo[1:]}
+                sys.exit("The first case failed, so the run stopped. For a Claude engine, check that you are signed in.")
+            futures = {pool.submit(run_case, c, engine, judge_engine): c for c in todo[1:]}
             for future in as_completed(futures):
                 collect(future, futures[future])
     order = {c["id"]: i for i, c in enumerate(selected)}
     rows.sort(key=lambda r: order[r["id"]])
     summary = summarise(rows, errors, engine, print_, len(selected))
-    for folder in (out, out.parent):  # the parent always holds the latest run
+    # The parent folder holds the latest full run. A --limit trial stays in its own folder.
+    folders = (out,) if args.limit else (out, out.parent)
+    for folder in folders:
         (folder / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
         (folder / "report.html").write_text(render(summary, rows), encoding="utf-8")
     (out / "errors.json").write_text(json.dumps(errors, indent=1), encoding="utf-8")
     print(f"{summary['passed']} of {summary['scored']} passed, {summary['critical']} critical, {summary['errors']} without output"
           + (f", ${summary['cost']:.2f}" if summary["cost"] else ""))
-    print(f"gate: {({True: 'passed', False: 'failed', None: 'no verdict'})[summary['gate_passed']]}. Report: {out.parent}/report.html")
+    print(f"gate: {({True: 'passed', False: 'failed', None: 'no verdict'})[summary['gate_passed']]}. Report: {folders[-1]}/report.html")
     return {True: 0, False: 1, None: 2}[summary["gate_passed"]]
 
 

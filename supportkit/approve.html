@@ -24,7 +24,7 @@ const label = i => i.decision ? ({approved:"Approved",edited:"Edited and approve
   : i.error ? "No draft" : !i.result ? "Drafting…" : i.result.action === "escalate" ? "Needs a person" : i.result.flags.length ? "Check this one" : "Ready to review";
 async function load() {
   state = await (await fetch("/api/queue")).json();
-  $("engine").textContent = state.engine === "claude" ? `Drafts by Claude (${state.model})` : "Drafts by the rules baseline (no AI)";
+  $("engine").textContent = state.engine !== "rules" ? `Drafts by Claude (${state.model})` : "Drafts by the rules baseline (no AI)";
   const item = state.items.find(i => i.ticket.id === current);
   drawList();
   if (!current) open_(state.items[0].ticket.id); else if (item.result && !$("reply")) drawDraft(item);

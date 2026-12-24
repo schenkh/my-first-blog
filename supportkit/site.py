@@ -40,11 +40,11 @@ def missing(site, evals, demo):
     out = []
     if not site["booking_url"].startswith("https://"):
         out.append("Booking link: set booking_url in site.json.")
-    if not evals or evals["engine"] != "claude" or evals["gate_passed"] is None:
+    if not evals or evals["engine"] == "rules" or evals["gate_passed"] is None or evals["cases"] < 102:
         out.append("Agent test results: run the full test set with Claude.")
     elif not evals["gate_passed"]:
         out.append("The Claude test run did not pass the release gate.")
-    if not demo or demo["engine"] != "claude":
+    if not demo or demo["engine"] == "rules":
         out.append("Demo video: record it with Claude. The current one is a rehearsal with saved replies.")
     return out
 
@@ -54,8 +54,8 @@ def build(site, xray, evals, demo, todo):
     book = f'<a class="btn" href="{e(site["booking_url"])}">Book a 20-minute call</a>' if site["booking_url"].startswith("https://") else '<span class="btn">Book a 20-minute call</span>'
     banner = f'<div class="draft"><div class="w"><strong>Draft, not ready to publish</strong><ul>{"".join(f"<li>{e(t)}</li>" for t in todo)}</ul></div></div>' if todo else ""
     scored = ""
-    if evals and evals["engine"] == "claude" and evals["gate_passed"] is not None:
-        scored = f"<p>Latest run on the demo store: <strong>{evals['passed']} of {evals['scored']} cases passed every check</strong>, with {evals['critical']} critical failures ({e(evals['date'])}).</p>"
+    if evals and evals["engine"] != "rules" and evals["gate_passed"] is not None:
+        scored = f"<p>Latest run on the demo store: <strong>{evals['passed']} of {evals['scored']} cases passed every check</strong>, with {evals['critical']} critical failures ({e(evals['date'])}, {e(evals['model'])}{', run through Claude Code' if evals['engine'] == 'claude-code' else ''}).</p>"
     video = ""
     if demo:
         video = f"""<section id="demo"><h2>See it work</h2><p>A store report, five customer messages in three languages, and the tests behind them. The store is fictional.</p>
@@ -91,8 +91,8 @@ def main():
     p.add_argument("--publish", action="store_true")
     args = p.parse_args()
     docs = ROOT / "docs"
-    site, xray = read(ROOT / "site.json"), read(ROOT / "runs/xray/summary.json")
-    evals, demo = read(ROOT / "runs/evals/claude/summary.json"), read(docs / "demo.json")
+    site, xray = read(ROOT / "site.json"), read(ROOT / "samples/xray.json")
+    evals, demo = read(ROOT / "samples/evals-claude.json") or read(ROOT / "samples/evals-claude-code.json"), read(docs / "demo.json")
     if not xray:
         sys.exit("error: run the X-ray first (./deliver.sh)")
     todo = missing(site, evals, demo)

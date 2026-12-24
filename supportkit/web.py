@@ -13,7 +13,7 @@ from pathlib import Path
 
 from . import DATA, log
 from .agent import KB, handle
-from .engines import EngineError, make_engine
+from .engines import ENGINES, EngineError, make_engine
 from .taxonomy import TYPES
 
 
@@ -94,7 +94,7 @@ def make_handler(queue, port):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--engine", choices=["rules", "claude"], default="rules")
+    p.add_argument("--engine", choices=ENGINES, default="rules")
     p.add_argument("--model")
     p.add_argument("--port", type=int, default=8020)
     p.add_argument("--tickets", default=str(DATA / "demo-tickets.json"))

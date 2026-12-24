@@ -23,14 +23,16 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 python3 -m supportkit.evals.run --engine claude --limit 6   # small first run
 ```
 
+No API account? With Claude Code installed and signed in, use `--engine claude-code` instead. It sends the same prompts to the same model and counts against your subscription limits. It is for your own testing: client work belongs on the API.
+
 For the page and video: ffmpeg, Node, then `npm install --no-save playwright && npx playwright install chromium`.
 
-`./deliver.sh rules` rebuilds everything offline. `./deliver.sh claude` does it with the real agent and costs money. An interrupted test run continues where it stopped.
+`./deliver.sh rules` rebuilds everything offline. `./deliver.sh claude` uses the real agent on the API and costs money. `./deliver.sh claude-code` uses the real agent on your own Claude subscription. An interrupted test run continues where it stopped.
 
 ## Before publishing the page
 
 1. Put the booking link in `site.json`.
-2. Run `./deliver.sh claude`.
+2. Run `./deliver.sh claude` or `./deliver.sh claude-code`, if the agent or its data changed.
 3. Run `python3 -m supportkit.site --publish`. It refuses while anything is missing or the release gate fails.
 4. In the repository settings, serve GitHub Pages from the `docs/` folder.
 

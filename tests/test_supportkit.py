@@ -8,10 +8,11 @@ import urllib.request
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from unittest import mock
 
 from supportkit import log, scorecard, web, xray
 from supportkit.agent import KB, check_draft, handle, lookup_order
-from supportkit.engines import ClaudeEngine, EngineError, RulesEngine
+from supportkit.engines import ClaudeCodeEngine, ClaudeEngine, EngineError, RulesEngine
 from supportkit.evals.grade import grade, wilson
 from supportkit.evals.scenarios import cases
 from supportkit.taxonomy import TYPES
@@ -182,6 +183,28 @@ class WebTests(unittest.TestCase):
     def test_rejects_foreign_requests(self):
         self.assertEqual(self.post({}, {"Host": "evil.example"})[0], 403)
         self.assertEqual(self.post({}, {"Content-Type": "text/plain"})[0], 403)
+
+
+class ClaudeCodeEngineTests(unittest.TestCase):
+    """A stand-in `claude` command, so no real calls are made."""
+
+    def ask(self, output):
+        with tempfile.TemporaryDirectory() as d:
+            fake = Path(d) / "claude"
+            fake.write_text(f"#!/bin/sh\n[ -z \"$ANTHROPIC_API_KEY\" ] || exit 9\ncat > /dev/null\ncat <<'EOF'\n{output}\nEOF\n")
+            fake.chmod(0o755)
+            with mock.patch.dict("os.environ", ANTHROPIC_API_KEY="must-not-be-used"):
+                return handle(TICKET, ClaudeCodeEngine(command=str(fake)))
+
+    def test_answer(self):
+        answer = {k: v for k, v in draft().items() if k != "meta"}
+        result = self.ask(json.dumps({"is_error": False, "structured_output": answer, "modelUsage": {"claude-opus-5-6": {}}}))
+        self.assertEqual((result["flags"], result["meta"]["model"], result["meta"]["cost"]), ([], "claude-opus-5-6", None))
+
+    def test_errors_are_not_answers(self):
+        for output in ('{"is_error": true, "result": "usage limit reached"}', '{"is_error": false, "result": "plain text"}', "not json"):
+            with self.assertRaises(EngineError):
+                self.ask(output)
 
 
 @unittest.skipUnless(anthropic, "anthropic is not installed")
