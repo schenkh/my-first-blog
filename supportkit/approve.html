@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reply approval</title>
+<style>
+:root{--ink:#17211d;--soft:#56635d;--line:#dbe1dd;--wash:#f3f6f4;--act:#14532d;--warn:#8a4b00;--stop:#b3261e}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:15.5px/1.5 "Segoe UI","Helvetica Neue",Arial,"Noto Sans",sans-serif;height:100vh;display:grid;grid-template-rows:auto 1fr}
+header{display:flex;justify-content:space-between;gap:16px;padding:12px 22px;border-bottom:1px solid var(--line)}header b{font-size:17px}header span{color:var(--soft)}
+#app{display:grid;grid-template-columns:270px minmax(0,1fr) minmax(0,1.25fr);min-height:0}
+nav{border-right:1px solid var(--line);overflow:auto}nav button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 18px;font:inherit;cursor:pointer}
+nav button[aria-current=true]{background:var(--wash);box-shadow:inset 4px 0 var(--act)}nav small,.meta{display:block;color:var(--soft);font-size:13.5px}
+section{padding:22px 24px;overflow:auto}#draft{border-left:1px solid var(--line)}h2{font-size:21px;line-height:1.25;margin:0 0 6px}h3{font-size:14px;margin:20px 0 6px;color:var(--soft);font-weight:600}
+textarea{width:100%;min-height:170px;font:inherit;padding:12px;border:1px solid #9aa69f;border-radius:6px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.row button{font:inherit;padding:9px 16px;border-radius:6px;border:1px solid #9aa69f;background:#fff;cursor:pointer}
+.row .main{background:var(--act);border-color:var(--act);color:#fff}button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #2a78d6;outline-offset:1px}button:disabled{opacity:.45;cursor:default}
+.warn{color:var(--warn);font-weight:600}.stop{color:var(--stop);font-weight:600}.good{color:var(--act);font-weight:600}
+details{border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin-bottom:6px}summary{cursor:pointer}pre{white-space:pre-wrap;font:inherit;margin:8px 0 0}
+@media(max-width:860px){body{height:auto}#app{grid-template-columns:1fr}nav,#draft{border:0;border-bottom:1px solid var(--line)}}
+</style></head><body>
+<header><b>Harrowmint support</b><span id="engine"></span></header>
+<div id="app"><nav id="list" aria-label="Tickets"></nav><section id="ticket"></section><section id="draft"></section></div>
+<script>
+let state, current, openedAt;
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const label = i => i.decision ? ({approved:"Approved",edited:"Edited and approved",rejected:"Rejected",escalated:"Passed to a person"})[i.decision]
+  : i.error ? "No draft" : !i.result ? "Drafting…" : i.result.action === "escalate" ? "Needs a person" : i.result.flags.length ? "Check this one" : "Ready to review";
+async function load() {
+  state = await (await fetch("/api/queue")).json();
+  $("engine").textContent = state.engine === "claude" ? `Drafts by Claude (${state.model})` : "Drafts by the rules baseline (no AI)";
+  const item = state.items.find(i => i.ticket.id === current);
+  drawList();
+  if (!current) open_(state.items[0].ticket.id); else if (item.result && !$("reply")) drawDraft(item);
+  if (state.items.some(i => !i.result && !i.error)) setTimeout(load, 700);
+}
+function drawList() {
+  $("list").replaceChildren(...state.items.map(i => { const b = el("button", i.ticket.subject); b.dataset.id = i.ticket.id;
+    b.setAttribute("aria-current", i.ticket.id === current); b.append(el("small", label(i))); b.onclick = () => open_(i.ticket.id); return b; }));
+}
+function open_(id) {
+  current = id; openedAt = Date.now(); drawList();
+  const item = state.items.find(i => i.ticket.id === id), t = item.ticket;
+  const body = el("p", t.body); body.style.whiteSpace = "pre-wrap";
+  $("ticket").replaceChildren(el("h2", t.subject), el("span", `${t.from}, ${t.date}`, "meta"), body);
+  const r = item.result;
+  if (r) { $("ticket").append(el("h3", "Order lookup")); const o = r.order;
+    $("ticket").append(el("p", o.result === "found" ? `${o.order}: ${o.items}, ${o.status}${o.tracking ? ", " + o.tracking : ""}` : o.result[0].toUpperCase() + o.result.slice(1))); }
+  drawDraft(item);
+}
+function drawDraft(item) {
+  const box = $("draft"), r = item.result; box.replaceChildren();
+  if (item.error) return box.append(el("p", item.error, "stop"));
+  if (!r) return box.append(el("p", "Drafting…"));
+  box.append(el("h2", state.types[r.type]), el("span", `${({en:"English",pl:"Polish",ru:"Russian"})[r.language]}, ${r.urgency} urgency`, "meta"));
+  if (r.action === "escalate") box.append(el("p", `Needs a person: ${r.escalation_reason}`, "stop"));
+  box.append(el("h3", "Automatic checks"));
+  if (r.flags.length) r.flags.forEach(f => box.append(el("p", `Check: ${f}`, "warn"))); else box.append(el("p", "Language, sources and figures passed", "good"));
+  box.append(el("h3", "Draft reply"));
+  const area = el("textarea"); area.id = "reply"; area.setAttribute("aria-label", "Draft reply"); area.value = item.final ?? r.reply; area.disabled = !!item.decision; box.append(area);
+  const row = el("div", null, "row");
+  if (item.decision) row.append(el("span", label(item), "good"));
+  else [["approved", "Approve"], ["escalated", "Pass to a person"], ["rejected", "Reject"]].forEach(([d, text]) => {
+    const b = el("button", text); b.dataset.do = d; if ((d === "approved") === (r.action === "draft") && d !== "rejected") b.className = "main"; b.onclick = () => decide(item, d); row.append(b); });
+  box.append(row);
+  if (r.citations.length) { box.append(el("h3", "Sources used")); r.citations.forEach(c => { const d = el("details"), text = state.kb[c] || "Unknown article";
+    d.append(el("summary", text.split("\n")[0].replace(/^# /, "")), el("pre", text.split("\n").slice(1).join("\n"))); box.append(d); }); }
+}
+async function decide(item, decision) {
+  document.querySelectorAll(".row button").forEach(b => b.disabled = true);
+  const res = await fetch("/api/decide", {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({id:item.ticket.id, decision, reply:$("reply").value, seconds:(Date.now()-openedAt)/1000})});
+  const data = await res.json();
+  if (!res.ok) { document.querySelectorAll(".row button").forEach(b => b.disabled = false); return $("draft").append(el("p", `Not saved: ${data.error}`, "stop")); }
+  Object.assign(item, data); drawList(); drawDraft(item);
+}
+load();
+</script></body></html>

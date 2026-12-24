@@ -1,0 +1,73 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:06.642
+Most support tickets ask the same few things. This is how I find them, and draft the answers.
+
+00:00:06.642 --> 00:00:13.000
+It starts with an export from your helpdesk. This store is fictional, so are its tickets.
+
+00:00:13.000 --> 00:00:20.344
+The report shows how many tickets a month could get a drafted reply, and the hours that saves.
+
+00:00:20.344 --> 00:00:24.974
+It says where to start, and why.
+
+00:00:24.974 --> 00:00:33.104
+Every request type gets a recommendation: automate, help a person, or leave it with people.
+
+00:00:33.104 --> 00:00:39.890
+Hours are a range, with every assumption written down. A pilot replaces them with real numbers.
+
+00:00:39.890 --> 00:00:47.104
+REHEARSAL: these drafts are saved replies, not AI. The final video uses the real agent.
+
+00:00:47.104 --> 00:00:54.032
+This is the approval screen. Each ticket is sorted and a reply is drafted before anyone opens it.
+
+00:00:54.032 --> 00:00:58.461
+The order was looked up because the sender's email matches it.
+
+00:00:58.461 --> 00:01:05.447
+The draft shows its sources, and automatic checks look for figures that are not in them.
+
+00:01:05.447 --> 00:01:09.447
+If it is right, one click approves it.
+
+00:01:09.447 --> 00:01:15.661
+A return question in Polish gets a reply in Polish, from the same English policy pages.
+
+00:01:15.661 --> 00:01:22.861
+Anyone on your team can edit the text. Edits are counted, so we see where drafts fall short.
+
+00:01:22.861 --> 00:01:32.418
+A broken bowl, in Russian. The draft asks for a photo and offers the choices your policy allows.
+
+00:01:32.418 --> 00:01:36.704
+This customer was hurt. That never gets an automated answer.
+
+00:01:36.704 --> 00:01:44.747
+It goes to a person, with the reason. Legal threats and personal data requests do too.
+
+00:01:44.747 --> 00:01:52.390
+Someone asks about an order that is not theirs. The agent never receives those order details.
+
+00:01:52.390 --> 00:02:00.318
+Before any change goes live, 102 test messages run through the agent. Here 46 passed every check.
+
+00:02:00.318 --> 00:02:06.448
+That fails the release gate, so this version would not go live.
+
+00:02:06.448 --> 00:02:11.377
+Every failure can be read in full, so fixes start from real examples.
+
+00:02:11.377 --> 00:02:17.520
+Each month you get a scorecard. This one is a simulated month for the fictional store.
+
+00:02:17.520 --> 00:02:24.649
+Hours saved are net: time spent reviewing drafts is taken off, including the rejected ones.
+
+00:02:24.649 --> 00:02:30.007
+It shows which request types work, and which one to fix next.
+
+00:02:30.007 --> 00:02:37.149
+It starts with the audit of your own tickets. The link to book a call is on this page.

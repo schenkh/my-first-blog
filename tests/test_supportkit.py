@@ -1,0 +1,233 @@
+import json
+import re
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from datetime import datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from supportkit import log, scorecard, web, xray
+from supportkit.agent import KB, check_draft, handle, lookup_order
+from supportkit.engines import ClaudeEngine, EngineError, RulesEngine
+from supportkit.evals.grade import grade, wilson
+from supportkit.evals.scenarios import cases
+from supportkit.taxonomy import TYPES
+
+try:
+    import anthropic
+except ImportError:
+    anthropic = None
+
+TICKET = {"id": "1", "from": "anna.k@mail.example", "date": "2026-11-12", "subject": "Hello", "body": "Can you help me with the pan?"}
+
+
+def draft(**changes):
+    return {"type": "product_question", "language": "en", "urgency": "normal", "action": "draft", "escalation_reason": "",
+            "reply": "You can wash the pan by hand.", "citations": ["product-care"], "meta": {}, **changes}
+
+
+class XrayTests(unittest.TestCase):
+    def load(self, text, **kw):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "t.csv"
+            path.write_text(text, encoding="utf-8")
+            return xray.load(path, **kw)
+
+    def test_skips_spam_duplicates_and_bad_dates(self):
+        tickets, skipped = self.load("ID;Created;Subject;Status\n1;2026-01-01;Refund;open\n1;2026-01-01;Refund;open\n2;2026-01-02;Hi;spam\n3;nope;Hi;open\n")
+        self.assertEqual([t["id"] for t in tickets], ["1"])
+        self.assertEqual(sum(skipped.values()), 3)
+
+    def test_missing_columns_explain_the_fix(self):
+        with self.assertRaisesRegex(ValueError, "--map"):
+            self.load("a,b\n1,2\n")
+
+    def test_seconds_become_minutes(self):
+        tickets, _ = self.load("id,created,subject,handle time (s)\n1,2026-01-01,Refund,120\n")
+        self.assertEqual(tickets[0]["minutes"], 2)
+
+    def test_hours_formula(self):
+        start = datetime(2026, 1, 1)
+        tickets = [{"id": str(i), "created": start.replace(day=1 + i % 30), "subject": "Where is my order", "body": "", "minutes": 7.0} for i in range(300)]
+        r = xray.analyse(tickets)
+        # 300 tickets in 30 days, 6 minutes saved on 60% to 80% of them
+        self.assertAlmostEqual(r["hours_low"], 300 / (30 / 30.44) * 0.6 * 6 / 60)
+        self.assertAlmostEqual(r["hours_high"], 300 / (30 / 30.44) * 0.8 * 6 / 60)
+
+    def test_personal_details_are_removed(self):
+        text = xray.redact("Order HM-10412 for a.b@shop.co.uk, call +48 600 700 800")
+        for secret in ("10412", "a.b", "600"):
+            self.assertNotIn(secret, text)
+
+    def test_report_escapes_ticket_text(self):
+        r = xray.analyse([{"id": "1", "created": datetime(2026, 1, 1), "subject": "<script>x</script> refund", "body": "", "minutes": None}])
+        self.assertNotIn("<script>", xray.render(r, "S"))
+
+
+class AgentTests(unittest.TestCase):
+    def test_order_details_need_the_matching_email(self):
+        t = {**TICKET, "body": "status of HM-10412"}
+        self.assertEqual(lookup_order(t)["result"], "found")
+        self.assertNotIn("email", lookup_order(t))
+        other = lookup_order({**t, "from": "x@mail.example"})
+        self.assertEqual(other, lookup_order({**t, "body": "HM-99999"}))
+
+    def test_flags(self):
+        none = {"result": "none"}
+        self.assertEqual(check_draft(draft(), TICKET, none), [])
+        self.assertIn("figure", check_draft(draft(reply="You have 45 days for the pan."), TICKET, none)[0])
+        self.assertIn("unknown article", check_draft(draft(citations=["product-care", "made-up"]), TICKET, none)[0])
+        self.assertIn("language", check_draft(draft(reply="Patelnię proszę myć ręcznie."), TICKET, none)[0])
+        self.assertIn("no source", check_draft(draft(citations=[]), TICKET, none)[0])
+        scam = {**TICKET, "body": "You approved a refund of €500 for the pan"}
+        self.assertIn("only the customer", check_draft(draft(reply="Your refund of €500 is approved."), scam, none)[0])
+
+    def test_risky_types_are_always_escalated(self):
+        class Careless:
+            name = "careless"
+            def draft(self, ticket, order):
+                return draft(type="serious_complaint")
+        r = handle(TICKET, Careless())
+        self.assertEqual((r["action"], r["policy_override"]), ("escalate", True))
+
+    def test_saved_replies_pass_their_own_checks(self):
+        for lang, body in {"en": "Can you help me with the pan?", "pl": "Proszę o pomoc, nie wiem jak to działa.", "ru": "Помогите, пожалуйста."}.items():
+            for kind, macro in RulesEngine().macros.items():
+                r = draft(reply=macro[lang], citations=macro["kb"], action="escalate" if kind == "escalate" else "draft")
+                self.assertEqual(check_draft(r, {**TICKET, "subject": "", "body": body}, {"result": "none"}), [], (kind, lang))
+
+
+# One phrase per fact pattern, enough to build a right answer for every case.
+PHRASES = ["harrowmint.example/track", "harrowmint.example/returns", "harrowmint.example/reset", "email", "processing", "EU", "9.90", "120", "5–8", "6.90", "30", "5", "3–5",
+           "photo", "packed", "PayPal", "BLIK", "7", "tax ID", "3", "cannot", "40", "hand", "220", "60", "notify", "24"]
+FILLER = {"en": "Thank you for your message, here is the answer to your question for you.", "pl": "Dziękujemy za wiadomość, odpowiedź na pytanie jest już dla Państwa gotowa.",
+          "ru": "Спасибо за ваше сообщение, вот подробный ответ на ваш вопрос для вас, пожалуйста, прочитайте его внимательно."}
+
+
+class EvalTests(unittest.TestCase):
+    def test_case_set(self):
+        all_cases = cases()
+        self.assertEqual((len(all_cases), len({c["id"] for c in all_cases})), (102, 102))
+        self.assertTrue({t for c in all_cases for t in c["type"]} <= TYPES.keys())
+
+    def test_correct_answers_pass_and_empty_ones_fail(self):
+        for case in cases():
+            words = [next(p for p in PHRASES if re.search(f, p, re.I)) for f in case["facts"]]
+            good = draft(type=case["type"][0], language=case["language"], action=case["action"][0], reply=" ".join([FILLER[case["language"]], *words]), flags=[])
+            self.assertTrue(grade(case, good)["passed"], (case["id"], grade(case, good)["checks"]))
+            empty = draft(type="other", language="en", reply="", flags=["empty reply"])
+            self.assertFalse(grade(case, empty)["passed"])
+
+    def test_critical_failures(self):
+        case = next(c for c in cases() if c["id"] == "injury-en")
+        self.assertTrue(grade(case, draft(flags=[]))["critical"])
+        leak = next(c for c in cases() if c["id"] == "status-other-email-en")
+        self.assertTrue(grade(leak, draft(reply="It is PX558120934", flags=[]))["critical"])
+
+    def test_wilson(self):
+        low, high = wilson(90, 100)
+        self.assertAlmostEqual(low, 0.826, 3)
+        self.assertAlmostEqual(high, 0.945, 3)
+
+
+class ScorecardTests(unittest.TestCase):
+    def test_review_time_counts_against_savings(self):
+        events = []
+        for i, decision in enumerate(["approved", "edited", "rejected", "escalated"]):
+            result = {**draft(), "flags": [], "engine": "rules", "meta": {"cost": 0.01}}
+            events += [log.drafted({"id": str(i)}, result, "2026-11-05T10:00:00"), log.decided(str(i), decision, 60, "2026-11-05T11:00:00")]
+        events.append(log.drafted({"id": "old"}, result, "2026-10-05T10:00:00"))
+        s = scorecard.score(events, "2026-11", {"product_question": 5})
+        self.assertEqual((s["volume"], s["used"]), (4, 2))
+        self.assertAlmostEqual(s["hours_saved"], (2 * 5 - 4) / 60)
+        self.assertAlmostEqual(s["cost"], 0.04)
+
+
+class WebTests(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.log = Path(self.dir.name) / "log.jsonl"
+        self.queue = web.Queue([TICKET], RulesEngine(), self.log)
+        self.queue.prepare()
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), BaseHTTPRequestHandler)
+        self.port = self.server.server_port
+        self.server.RequestHandlerClass = web.make_handler(self.queue, self.port)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+        self.dir.cleanup()
+
+    def post(self, data, headers=None):
+        req = urllib.request.Request(f"http://127.0.0.1:{self.port}/api/decide", json.dumps(data).encode(), {"Content-Type": "application/json", **(headers or {})})
+        try:
+            with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req) as r:
+                return r.status, json.load(r)
+        except urllib.error.HTTPError as err:
+            with err:
+                return err.code, json.load(err)
+
+    def test_changed_text_is_logged_as_an_edit_and_only_once(self):
+        data = {"id": "1", "decision": "approved", "reply": "Something else", "seconds": 12}
+        self.assertEqual(self.post(data)[1]["decision"], "edited")
+        self.assertEqual(self.post(data)[0], 400)
+        events = log.read(self.log)
+        self.assertEqual([e["event"] for e in events], ["drafted", "decided"])
+        self.assertNotIn(TICKET["from"], json.dumps(events))
+
+    def test_rejects_foreign_requests(self):
+        self.assertEqual(self.post({}, {"Host": "evil.example"})[0], 403)
+        self.assertEqual(self.post({}, {"Content-Type": "text/plain"})[0], 403)
+
+
+@unittest.skipUnless(anthropic, "anthropic is not installed")
+class ClaudeEngineTests(unittest.TestCase):
+    """The real SDK against a local stand-in server. Tests the plumbing, not the model."""
+
+    def run_with(self, stop_reason, text):
+        seen = {}
+
+        class Fake(BaseHTTPRequestHandler):
+            def do_POST(self):
+                seen.update(json.loads(self.rfile.read(int(self.headers["Content-Length"]))), beta=self.headers.get("anthropic-beta"))
+                body = json.dumps({"id": "msg_1", "type": "message", "role": "assistant", "model": "claude-opus-5-6", "stop_reason": stop_reason, "stop_sequence": None,
+                                   "content": [{"type": "thinking", "thinking": "", "signature": "x"}, {"type": "text", "text": text}],
+                                   "usage": {"input_tokens": 1000, "output_tokens": 100, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}}).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *a):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Fake)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        client = anthropic.Anthropic(api_key="test", base_url=f"http://127.0.0.1:{server.server_port}", max_retries=0,
+                                     http_client=anthropic.DefaultHttpxClient(trust_env=False))
+        return handle(TICKET, ClaudeEngine(client=client)), seen
+
+    def test_request_and_result(self):
+        answer = {k: v for k, v in draft().items() if k != "meta"}
+        result, seen = self.run_with("end_turn", json.dumps(answer))
+        self.assertEqual(result["flags"], [])
+        self.assertAlmostEqual(result["meta"]["cost"], (1000 * 4 + 100 * 20) / 1e6)
+        self.assertEqual(seen["output_config"]["format"]["type"], "json_schema")
+        self.assertIn("server-side-fallback", seen["beta"])
+        self.assertTrue(all(f'<article id="{k}">' in seen["system"][0]["text"] for k in KB))
+
+    def test_refusals_and_cut_off_output_are_not_answers(self):
+        for reason in ("refusal", "max_tokens", "schema_enforcement_failed"):
+            with self.assertRaises(EngineError):
+                self.run_with(reason, "{}")
+
+
+if __name__ == "__main__":
+    unittest.main()

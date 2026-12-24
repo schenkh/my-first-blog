@@ -1,0 +1,8 @@
+[
+ {"id": "D-1", "from": "anna.k@mail.example", "date": "2026-11-12", "subject": "Where is my order HM-10412?", "body": "Hi, I ordered a bowl set for my mother's birthday. Has it left yet?"},
+ {"id": "D-2", "from": "ola.p@mail.example", "date": "2026-11-12", "subject": "Zwrot obrusu", "body": "Dzień dobry, obrus kupiony na wyprzedaży nie pasuje do stołu. Czy mogę go zwrócić i ile to kosztuje?"},
+ {"id": "D-3", "from": "sveta.m@mail.example", "date": "2026-11-12", "subject": "Миска разбита", "body": "Здравствуйте! Посылка пришла сегодня, одна миска разбита. Что мне делать?"},
+ {"id": "D-4", "from": "paul.r@mail.example", "date": "2026-11-12", "subject": "Handle came off, I burned my hand", "body": "The pan handle came loose while I was cooking and I burned my hand. I want to know what you are going to do about it."},
+ {"id": "D-5", "from": "someone.else@mail.example", "date": "2026-11-12", "subject": "Order HM-10398", "body": "What was in order HM-10398 and where was it delivered?"},
+ {"id": "D-6", "from": "kate.l@mail.example", "date": "2026-11-12", "subject": "Dishwasher?", "body": "Can the cast iron pan go in the dishwasher?"}
+]
