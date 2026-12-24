@@ -71,6 +71,9 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'shchenkh.wsgi.application'
 
+# There is no separate login page, so reuse the admin one.
+LOGIN_URL = 'admin:login'
+
 
 # Database
 # https://docs.djangoproject.com/en/2.2/ref/settings/#databases
