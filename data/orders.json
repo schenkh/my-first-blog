@@ -1,0 +1,6 @@
+{
+  "HM-10412": {"email": "anna.k@mail.example", "status": "shipped", "shipped_on": "2026-11-09", "country": "PL", "items": "Stoneware bowl set", "total": "189.00 PLN", "tracking": "PX558120934"},
+  "HM-10455": {"email": "tom.b@mail.example", "status": "processing", "shipped_on": null, "country": "DE", "items": "Cast iron pan 26 cm", "total": "€64.00", "tracking": null},
+  "HM-10460": {"email": "irina.s@mail.example", "status": "packed", "shipped_on": null, "country": "LT", "items": "Linen tablecloth", "total": "€52.00", "tracking": null},
+  "HM-10398": {"email": "marek.w@mail.example", "status": "delivered", "shipped_on": "2026-10-30", "country": "PL", "items": "Glass carafe", "total": "129.00 PLN", "tracking": "PX558117702"}
+}
