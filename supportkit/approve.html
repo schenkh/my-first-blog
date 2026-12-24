@@ -14,7 +14,7 @@ textarea{width:100%;min-height:170px;font:inherit;padding:12px;border:1px solid 
 details{border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin-bottom:6px}summary{cursor:pointer}pre{white-space:pre-wrap;font:inherit;margin:8px 0 0}
 @media(max-width:860px){body{height:auto}#app{grid-template-columns:1fr}nav,#draft{border:0;border-bottom:1px solid var(--line)}}
 </style></head><body>
-<header><b>Harrowmint support</b><span id="engine"></span></header>
+<header><b id="store"></b><span id="engine"></span></header>
 <div id="app"><nav id="list" aria-label="Tickets"></nav><section id="ticket"></section><section id="draft"></section></div>
 <script>
 let state, current, openedAt;
@@ -24,6 +24,7 @@ const label = i => i.decision ? ({approved:"Approved",edited:"Edited and approve
   : i.error ? "No draft" : !i.result ? "Drafting…" : i.result.action === "escalate" ? "Needs a person" : i.result.flags.length ? "Check this one" : "Ready to review";
 async function load() {
   state = await (await fetch("/api/queue")).json();
+  $("store").textContent = `${state.store} support`;
   $("engine").textContent = state.engine !== "rules" ? `Drafts by Claude (${state.model})` : "Drafts by the rules baseline (no AI)";
   const item = state.items.find(i => i.ticket.id === current);
   drawList();
@@ -39,6 +40,7 @@ function open_(id) {
   const item = state.items.find(i => i.ticket.id === id), t = item.ticket;
   const body = el("p", t.body); body.style.whiteSpace = "pre-wrap";
   $("ticket").replaceChildren(el("h2", t.subject), el("span", `${t.from}, ${t.date}`, "meta"), body);
+  if (t.history) { $("ticket").append(el("h3", "Earlier messages")); t.history.forEach(m => $("ticket").append(el("span", m.from === "agent" ? "Support" : "Customer", "meta"), el("p", m.body))); }
   const r = item.result;
   if (r) { $("ticket").append(el("h3", "Order lookup")); const o = r.order;
     $("ticket").append(el("p", o.result === "found" ? `${o.order}: ${o.items}, ${o.status}${o.tracking ? ", " + o.tracking : ""}` : o.result[0].toUpperCase() + o.result.slice(1))); }

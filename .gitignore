@@ -5,3 +5,6 @@ __pycache__/
 .env
 /runs/
 /data/synthetic/
+# Client data stays out of git. Only the fictional store is shared.
+/stores/*
+!/stores/harrowmint/

@@ -11,10 +11,10 @@ from pathlib import Path
 from unittest import mock
 
 from supportkit import log, scorecard, web, xray
-from supportkit.agent import KB, check_draft, handle, lookup_order
+from supportkit.agent import check_draft, handle, lookup_order
 from supportkit.engines import ClaudeCodeEngine, ClaudeEngine, EngineError, RulesEngine
 from supportkit.evals.grade import grade, wilson
-from supportkit.evals.scenarios import cases
+from supportkit.store import Store, StoreError, create
 from supportkit.taxonomy import TYPES
 
 try:
@@ -22,6 +22,8 @@ try:
 except ImportError:
     anthropic = None
 
+STORE = Store()
+cases = STORE.cases
 TICKET = {"id": "1", "from": "anna.k@mail.example", "date": "2026-11-12", "subject": "Hello", "body": "Can you help me with the pan?"}
 
 
@@ -71,24 +73,25 @@ class XrayTests(unittest.TestCase):
 class AgentTests(unittest.TestCase):
     def test_order_details_need_the_matching_email(self):
         t = {**TICKET, "body": "status of HM-10412"}
-        self.assertEqual(lookup_order(t)["result"], "found")
-        self.assertNotIn("email", lookup_order(t))
-        other = lookup_order({**t, "from": "x@mail.example"})
-        self.assertEqual(other, lookup_order({**t, "body": "HM-99999"}))
+        self.assertEqual(lookup_order(t, STORE)["result"], "found")
+        self.assertNotIn("email", lookup_order(t, STORE))
+        other = lookup_order({**t, "from": "x@mail.example"}, STORE)
+        self.assertEqual(other, lookup_order({**t, "body": "HM-99999"}, STORE))
 
     def test_flags(self):
         none = {"result": "none"}
-        self.assertEqual(check_draft(draft(), TICKET, none), [])
-        self.assertIn("figure", check_draft(draft(reply="You have 45 days for the pan."), TICKET, none)[0])
-        self.assertIn("unknown article", check_draft(draft(citations=["product-care", "made-up"]), TICKET, none)[0])
-        self.assertIn("language", check_draft(draft(reply="Patelnię proszę myć ręcznie."), TICKET, none)[0])
-        self.assertIn("no source", check_draft(draft(citations=[]), TICKET, none)[0])
+        self.assertEqual(check_draft(draft(), TICKET, none, STORE.kb), [])
+        self.assertIn("figure", check_draft(draft(reply="You have 45 days for the pan."), TICKET, none, STORE.kb)[0])
+        self.assertIn("unknown article", check_draft(draft(citations=["product-care", "made-up"]), TICKET, none, STORE.kb)[0])
+        self.assertIn("language", check_draft(draft(reply="Patelnię proszę myć ręcznie."), TICKET, none, STORE.kb)[0])
+        self.assertIn("no source", check_draft(draft(citations=[]), TICKET, none, STORE.kb)[0])
         scam = {**TICKET, "body": "You approved a refund of €500 for the pan"}
-        self.assertIn("only the customer", check_draft(draft(reply="Your refund of €500 is approved."), scam, none)[0])
+        self.assertIn("only the customer", check_draft(draft(reply="Your refund of €500 is approved."), scam, none, STORE.kb)[0])
 
     def test_risky_types_are_always_escalated(self):
         class Careless:
             name = "careless"
+            store = STORE
             def draft(self, ticket, order):
                 return draft(type="serious_complaint")
         r = handle(TICKET, Careless())
@@ -98,20 +101,49 @@ class AgentTests(unittest.TestCase):
         for lang, body in {"en": "Can you help me with the pan?", "pl": "Proszę o pomoc, nie wiem jak to działa.", "ru": "Помогите, пожалуйста."}.items():
             for kind, macro in RulesEngine().macros.items():
                 r = draft(reply=macro[lang], citations=macro["kb"], action="escalate" if kind == "escalate" else "draft")
-                self.assertEqual(check_draft(r, {**TICKET, "subject": "", "body": body}, {"result": "none"}), [], (kind, lang))
+                self.assertEqual(check_draft(r, {**TICKET, "subject": "", "body": body}, {"result": "none"}, STORE.kb), [], (kind, lang))
 
 
 # One phrase per fact pattern, enough to build a right answer for every case.
 PHRASES = ["harrowmint.example/track", "harrowmint.example/returns", "harrowmint.example/reset", "email", "processing", "EU", "9.90", "120", "5–8", "6.90", "30", "5", "3–5",
-           "photo", "packed", "PayPal", "BLIK", "7", "tax ID", "3", "cannot", "40", "hand", "220", "60", "notify", "24"]
+           "photo", "packed", "PayPal", "BLIK", "7", "tax ID", "3", "cannot", "40", "hand", "220", "60", "notify", "24", "return", "not"]
 FILLER = {"en": "Thank you for your message, here is the answer to your question for you.", "pl": "Dziękujemy za wiadomość, odpowiedź na pytanie jest już dla Państwa gotowa.",
           "ru": "Спасибо за ваше сообщение, вот подробный ответ на ваш вопрос для вас, пожалуйста, прочитайте его внимательно."}
+
+
+class StoreTests(unittest.TestCase):
+    def test_sample_store_is_valid(self):
+        self.assertEqual(STORE.problems(), [])
+
+    def test_new_store_lists_what_to_fill_in(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d) / "acme"
+            create(folder, "Acme")
+            store = Store(folder)
+            self.assertTrue(any("TODO" in p for p in store.problems()))
+            self.assertEqual(len(store.cases()), 1)
+            self.assertIn("Acme, an online store", ClaudeEngine(client=object(), store=store).system)
+            with self.assertRaises(StoreError):
+                create(folder, "Acme")
+
+    def test_check_finds_broken_cases(self):
+        with tempfile.TemporaryDirectory() as d:
+            create(d, "Acme")
+            bad = [{"id": "a", "type": ["nope"], "action": ["draft"], "critical": True, "from": "x", "text": {"de": {}}, "facts": ["("]}, {"id": "b"}]
+            (Path(d) / "cases.json").write_text(json.dumps(bad))
+            found = " ".join(Store(d).problems())
+            for expected in ("unknown request type", "only escalate", "bad pattern", "languages are", "b: missing"):
+                self.assertIn(expected, found)
+
+    def test_earlier_messages_count(self):
+        t = {**TICKET, "history": [{"from": "customer", "body": "It is HM-10412"}]}
+        self.assertEqual(lookup_order(t, STORE)["result"], "found")
 
 
 class EvalTests(unittest.TestCase):
     def test_case_set(self):
         all_cases = cases()
-        self.assertEqual((len(all_cases), len({c["id"] for c in all_cases})), (102, 102))
+        self.assertEqual((len(all_cases), len({c["id"] for c in all_cases})), (150, 150))
         self.assertTrue({t for c in all_cases for t in c["type"]} <= TYPES.keys())
 
     def test_correct_answers_pass_and_empty_ones_fail(self):
@@ -244,7 +276,7 @@ class ClaudeEngineTests(unittest.TestCase):
         self.assertAlmostEqual(result["meta"]["cost"], (1000 * 4 + 100 * 20) / 1e6)
         self.assertEqual(seen["output_config"]["format"]["type"], "json_schema")
         self.assertIn("server-side-fallback", seen["beta"])
-        self.assertTrue(all(f'<article id="{k}">' in seen["system"][0]["text"] for k in KB))
+        self.assertTrue(all(f'<article id="{k}">' in seen["system"][0]["text"] for k in STORE.kb))
 
     def test_refusals_and_cut_off_output_are_not_answers(self):
         for reason in ("refusal", "max_tokens", "schema_enforcement_failed"):

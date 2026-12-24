@@ -44,7 +44,7 @@ def render(s, store, evals=None, simulated=False, measured=False):
     c = lambda k: s["counts"].get(k, 0)
     body = [f"<h1>{escape(store)}: support agent, {s['month']}</h1>"]
     if simulated:
-        body.append('<p class="note"><strong>Simulated month.</strong> Fictional store, generated tickets and a simulated reviewer. The drafts come from the rules baseline, not Claude. It shows what the monthly report contains, not results to expect.</p>')
+        body.append(f'<p class="note"><strong>Simulated month.</strong> Fictional store, generated tickets and a simulated reviewer. {'The drafts come from the rules baseline, not Claude.' if s['engines'] == ['rules'] else 'Claude wrote the drafts; each distinct message was drafted once and reused.'} It shows what the monthly report contains, not results to expect.</p>')
     body.append(figures([(f"{s['volume']:,}", "tickets handled"), (pct(s["used"], s["decided"]), "answered with a draft"), (f"{c('escalated'):,}", "passed to a person"), (f"{s['hours_saved']:,.0f}", "hours saved, net of review")]))
     body.append("<h2>What happened to the drafts</h2>")
     names = [("approved", "Approved unchanged"), ("edited", "Edited, then approved"), ("escalated", "Passed to a person"), ("rejected", "Rejected"), ("waiting", "Still waiting")]

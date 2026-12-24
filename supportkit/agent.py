@@ -2,22 +2,21 @@
 import json
 import re
 
-from . import DATA
-from .engines import load_kb
 from .taxonomy import TYPES, detect_language
 
-ORDER_ID = re.compile(r"\bHM-\d{5}\b", re.I)
-KB = load_kb()
-ORDERS = json.loads((DATA / "orders.json").read_text(encoding="utf-8"))
+
+def ticket_text(ticket):
+    """Subject, earlier messages and the newest message."""
+    return "\n".join([ticket["subject"], *(m["body"] for m in ticket.get("history", [])), ticket["body"]])
 
 
-def lookup_order(ticket, orders=ORDERS):
+def lookup_order(ticket, store):
     """Order details go to the engine only when the sender's address matches the order."""
-    match = ORDER_ID.search(ticket["subject"] + " " + ticket["body"])
+    match = store.order_id.search(ticket_text(ticket))
     if not match:
         return {"result": "no order number in the ticket"}
     oid = match.group().upper()
-    order = orders.get(oid)
+    order = store.orders.get(oid)
     # Same answer for unknown and mismatched orders, so a draft cannot reveal that an order exists.
     if not order or order["email"].lower() != ticket["from"].strip().lower():
         return {"result": "no order with this number for the sender's email"}
@@ -36,14 +35,14 @@ MONEY = re.compile(r"(?:[€$£]\s?\d+(?:[.,]\d+)?|\d+(?:[.,]\d+)?\s?(?:%|€|\$
 CLAIMED = "amount only the customer mentioned"
 
 
-def check_draft(result, ticket, order):
+def check_draft(result, ticket, order, kb):
     """Problems the reviewer must see. Catches invented figures, not every invented claim."""
     flags, reply = [], result["reply"]
-    unknown = [c for c in result["citations"] if c not in KB]
+    unknown = [c for c in result["citations"] if c not in kb]
     if unknown:
         flags.append(f"cites unknown article: {', '.join(unknown)}")
-    trusted = numbers(" ".join(KB[c] for c in result["citations"] if c in KB) + " " + json.dumps(order, ensure_ascii=False))
-    said = numbers(ticket["subject"] + " " + ticket["body"])
+    trusted = numbers(" ".join(kb[c] for c in result["citations"] if c in kb) + " " + json.dumps(order, ensure_ascii=False))
+    said = numbers(ticket_text(ticket))
     bad = numbers(reply) - trusted - said
     if bad:
         flags.append(f"figure not in the cited sources: {', '.join(sorted(bad))}")
@@ -55,19 +54,19 @@ def check_draft(result, ticket, order):
         flags.append("no source cited")
     if not reply.strip():
         flags.append("empty reply")
-    elif detect_language(reply) != detect_language(ticket["subject"] + " " + ticket["body"]):
+    elif detect_language(reply) != detect_language(ticket["body"] or ticket["subject"]):
         flags.append("reply is not in the customer's language")
     return flags
 
 
 def handle(ticket, engine):
-    """ticket: id, from, subject, body, date. Returns the engine result plus order, flags and policy_override."""
-    order = lookup_order(ticket)
+    """ticket: id, from, subject, body, date and optionally history. Returns the engine result plus order, flags and policy_override."""
+    order = lookup_order(ticket, engine.store)
     result = engine.draft(ticket, order)
     result["policy_override"] = False
     if TYPES[result["type"]].fit == "human" and result["type"] != "other" and result["action"] != "escalate":
         result.update(action="escalate", policy_override=True, escalation_reason=f"Policy: {TYPES[result['type']].why}")
     result["order"] = order
-    result["flags"] = check_draft(result, ticket, order)
+    result["flags"] = check_draft(result, ticket, order, engine.store.kb)
     result["engine"] = engine.name
     return result

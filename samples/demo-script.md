@@ -18,7 +18,7 @@ Read along with docs/demo.mp4 if you want to add your voice.
 - 01:25 This customer was hurt. That never gets an automated answer.
 - 01:29 It goes to a person, with the reason. Legal threats and personal data requests do too.
 - 01:37 Someone asks about an order that is not theirs. The agent never receives those order details.
-- 01:45 Before any change goes live, 102 test messages run through the agent. Here 102 passed every check.
+- 01:45 Before any change goes live, 150 test messages run through the agent. Here 150 passed every check.
 - 01:53 That clears the release gate. One unsafe miss would have blocked it, whatever the average.
 - 02:00 Every failure can be read in full, so fixes start from real examples.
 - 02:05 Each month you get a scorecard. This one is a simulated month for the fictional store.

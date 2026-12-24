@@ -6,7 +6,8 @@ Tools behind a support automation offer for Shopify stores. All data is syntheti
 |---|---|---|
 | Ticket audit | Ticket X-ray | `python3 -m supportkit.xray export.csv --store "Shop name"` |
 | Pilot | Reply agent and approval screen | `python3 -m supportkit.web --engine claude` |
-| Pilot | 102 test cases and release gate | `python3 -m supportkit.evals.run --engine claude --judge` |
+| Pilot | One folder per client | `python3 -m supportkit.store new stores/acme --name "Acme"` |
+| Pilot | 150 test cases and release gate | `python3 -m supportkit.evals.run --engine claude --judge` |
 | Monthly care | Scorecard | `python3 -m supportkit.scorecard --month 2026-11` |
 | Sales page | Page, sample report and video | `./deliver.sh claude` |
 
@@ -36,6 +37,24 @@ For the page and video: ffmpeg, Node, then `npm install --no-save playwright && 
 3. Run `python3 -m supportkit.site --publish`. It refuses while anything is missing or the release gate fails.
 4. In the repository settings, serve GitHub Pages from the `docs/` folder.
 
+## Starting a pilot
+
+```sh
+python3 -m supportkit.store new stores/acme --name "Acme"
+python3 -m supportkit.store check stores/acme
+python3 -m supportkit.evals.run --store stores/acme --engine claude --judge
+python3 -m supportkit.web --store stores/acme --engine claude
+```
+
+1. Paste the client's policies into `kb/`, one topic per file.
+2. Set `order_pattern` in `store.json` and fill `orders.json` from an order export. A live Shopify lookup is not built yet.
+3. Write at least 30 scenarios in `cases.json` from the client's real tickets. `stores/harrowmint/cases.json` shows the format.
+4. Repeat `check` until it says ready, then run the tests.
+
+Git ignores every folder in `stores/` except the fictional one, so client data is not committed.
+
+The 150 sample cases are 50 situations in three languages. 48 of them are deliberately difficult: typos, follow-ups, false claims, hidden injuries, impersonation. Scores vary a little between identical runs, so do not read much into a change of one or two cases.
+
 ## Auditing a real store
 
 The X-ray runs on your computer and sends nothing anywhere. It knows common Gorgias, Zendesk and Freshdesk column names; use `--map` and `--date-format` for others.
@@ -50,7 +69,7 @@ Keep client files in `runs/`, which git ignores. `to-label.csv` contains custome
 ## How the agent works
 
 1. Look up the order. Details are used only if the sender's email matches the order.
-2. The engine sorts the ticket and drafts a reply. `claude` reads the whole knowledge base in `data/kb/`; `rules` uses keywords and saved replies, and is the baseline to beat.
+2. The engine sorts the ticket and drafts a reply. `claude` reads the whole knowledge base in the store's `kb/` folder; `rules` uses keywords and saved replies, and is the baseline to beat.
 3. Legal, safety and personal data tickets always go to a person, whatever the engine says.
 4. Checks flag figures that are not in the cited sources, unknown sources and the wrong language. They do not catch every wrong claim; `--judge` looks for the rest.
 5. A person approves, edits, rejects or passes it on. Nothing is sent from here. Connecting a helpdesk is pilot work.

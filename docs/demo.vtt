@@ -49,7 +49,7 @@ It goes to a person, with the reason. Legal threats and personal data requests d
 Someone asks about an order that is not theirs. The agent never receives those order details.
 
 00:01:45.175 --> 00:01:53.175
-Before any change goes live, 102 test messages run through the agent. Here 102 passed every check.
+Before any change goes live, 150 test messages run through the agent. Here 150 passed every check.
 
 00:01:53.175 --> 00:02:00.604
 That clears the release gate. One unsafe miss would have blocked it, whatever the average.

@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path'), os = require('os');
 
 const engine = process.argv[2] || 'rules', root = path.resolve(__dirname, '..'), docs = path.join(root, 'docs');
 const python = process.env.PYTHON || 'python3', port = 8031;
-const evals = JSON.parse(fs.readFileSync(path.join(root, `runs/evals/${engine}/summary.json`)));
+const evals = JSON.parse(fs.readFileSync(path.join(root, `runs/evals/harrowmint/${engine}/summary.json`)));
 const file = p => 'file://' + path.join(root, p);
 const frames = [], captions = [];
 let page, dir, clock = 0, caption = '';
@@ -84,8 +84,8 @@ const stamp = s => new Date(s * 1000).toISOString().slice(11, 23);
     await press('escalated'); await shot(1.2);
     await openTicket('D-5'); await beat('Someone asks about an order that is not theirs. The agent never receives those order details.', 1);
 
-    await page.goto(file(`runs/evals/${engine}/report.html`));
-    await beat(`Before any change goes live, 102 test messages run through the agent. Here ${evals.passed} passed every check.`, 1);
+    await page.goto(file(`runs/evals/harrowmint/${engine}/report.html`));
+    await beat(`Before any change goes live, ${evals.cases} test messages run through the agent. Here ${evals.passed} passed every check.`, 1);
     await beat(evals.gate_passed ? 'That clears the release gate. One unsafe miss would have blocked it, whatever the average.' : 'That fails the release gate, so this version would not go live.', 1);
     await scrollTo('Cases that failed').catch(() => {}); await beat('Every failure can be read in full, so fixes start from real examples.');
 

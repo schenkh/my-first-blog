@@ -40,7 +40,7 @@ def missing(site, evals, demo):
     out = []
     if not site["booking_url"].startswith("https://"):
         out.append("Booking link: set booking_url in site.json.")
-    if not evals or evals["engine"] == "rules" or evals["gate_passed"] is None or evals["cases"] < 102:
+    if not evals or evals["engine"] == "rules" or evals["gate_passed"] is None:
         out.append("Agent test results: run the full test set with Claude.")
     elif not evals["gate_passed"]:
         out.append("The Claude test run did not pass the release gate.")
@@ -55,7 +55,7 @@ def build(site, xray, evals, demo, todo):
     banner = f'<div class="draft"><div class="w"><strong>Draft, not ready to publish</strong><ul>{"".join(f"<li>{e(t)}</li>" for t in todo)}</ul></div></div>' if todo else ""
     scored = ""
     if evals and evals["engine"] != "rules" and evals["gate_passed"] is not None:
-        scored = f"<p>Latest run on the demo store: <strong>{evals['passed']} of {evals['scored']} cases passed every check</strong>, with {evals['critical']} critical failures ({e(evals['date'])}, {e(evals['model'])}{', run through Claude Code' if evals['engine'] == 'claude-code' else ''}). The demo store's policies are short and tidy. Expect a lower first score on your own tickets; raising it is what the pilot is for.</p>"
+        scored = f"<p>Latest run on the demo store: <strong>{evals['passed']} of {evals['scored']} cases passed every check</strong>, with {evals['critical']} critical failures ({e(evals['date'])}, {e(evals['model'])}{', run through Claude Code' if evals['engine'] == 'claude-code' else ''}). {e(site['results_note'])} The demo store's policies are short and tidy. Expect a lower first score on your own tickets; raising it is what the pilot is for.</p>"
     video = ""
     if demo:
         video = f"""<section id="demo"><h2>See it work</h2><p>A store report, five customer messages in three languages, and the tests behind them. The store is fictional.</p>
@@ -78,7 +78,7 @@ def build(site, xray, evals, demo, todo):
 <div class="sample"><div><b>{xray['per_month']:,.0f}</b>tickets a month</div><div><b>{xray['automate_share']:.0%}</b>are types a draft can answer</div><div style="margin:0"><b>{xray['hours_low']:.0f}–{xray['hours_high']:.0f}</b>hours saved a month, estimated</div></div></section>
 {video}
 <section class="two"><div><h2>Tested before it touches a customer</h2><p>Every change to the agent has to pass the same test set first. If a legal, safety or privacy message is not handed to a person, the change does not ship, whatever the average score.</p>{scored}</div>
-<dl><dt>102 test messages</dt><dd>34 situations, each in English, Polish and Russian. Yours are added during the pilot.</dd><dt>Six checks on each reply</dt><dd>Request type, when to escalate, language, required facts, sources, and nothing private or forbidden.</dd><dt>Nothing is sent on its own</dt><dd>The agent drafts. A person decides.</dd></dl></section>
+<dl><dt>{evals["cases"] if evals else 150} test messages</dt><dd>{evals["scenarios"] if evals else 50} situations, each in English, Polish and Russian. Yours are added during the pilot.</dd><dt>Six checks on each reply</dt><dd>Request type, when to escalate, language, required facts, sources, and nothing private or forbidden.</dd><dt>Nothing is sent on its own</dt><dd>The agent drafts. A person decides.</dd></dl></section>
 <section><h2>Who this suits</h2><p>Shopify stores with about 2,500 support tickets a month or more. With fewer, the monthly care usually costs more than the time it saves, and the audit will say so.</p></section>
 </main>
 <div class="end"><div class="w"><h2>Start with the audit</h2><p>On the call we look at your ticket volume and what your helpdesk can export. You will know whether the audit is worth it for you.</p>{book}</div></div>

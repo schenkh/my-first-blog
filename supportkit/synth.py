@@ -71,7 +71,7 @@ def generate(start, days, per_month, seed=7):
         subject, body = rng.choice(texts[lang])
         order = f"HM-{rng.randint(20000, 99999)}"
         tickets.append({"created": start + timedelta(minutes=rng.randrange(days * 1440)), "type": key, "language": lang,
-                        "subject": subject.format(o=order), "body": body.format(o=order), "from": f"customer{i}@mail.example",
+                        "template": [subject, body], "subject": subject.format(o=order), "body": body.format(o=order), "from": f"customer{i}@mail.example",
                         "minutes": round(median * rng.lognormvariate(0, 0.45), 1),
                         "channel": rng.choices(["email", "chat", "instagram"], [70, 22, 8])[0],
                         "status": "spam" if rng.random() < 0.02 else "closed"})

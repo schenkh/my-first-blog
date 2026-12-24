@@ -18,14 +18,12 @@ judge=""; [ "$engine" = rules ] || judge="--judge"
 status=0
 "$PYTHON" -m supportkit.evals.run --engine "$engine" $judge || status=$?
 [ "$status" -le 1 ] || { echo "The test run is incomplete. Run this again to continue it."; exit "$status"; }
-cp "runs/evals/$engine/report.html" "samples/evals-$engine.html"
-cp "runs/evals/$engine/summary.json" "samples/evals-$engine.json"
+cp "runs/evals/harrowmint/$engine/report.html" "samples/evals-$engine.html"
+cp "runs/evals/harrowmint/$engine/summary.json" "samples/evals-$engine.json"
 
-# The simulated month is drafted by the rules baseline, so it reports the baseline's test run.
-[ "$engine" = rules ] || "$PYTHON" -m supportkit.evals.run --engine rules || [ $? -eq 1 ]
-"$PYTHON" -m supportkit.simulate
+"$PYTHON" -m supportkit.simulate --engine "$engine"
 "$PYTHON" -m supportkit.scorecard --log runs/simulated-log.jsonl --month 2026-11 --xray runs/xray/summary.json \
-  --evals runs/evals/rules/summary.json --simulated --out samples/scorecard.html
+  --evals "runs/evals/harrowmint/$engine/summary.json" --simulated --out samples/scorecard.html
 
 node tools/capture.cjs "$engine" &
 capture=$!

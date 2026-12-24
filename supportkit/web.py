@@ -11,9 +11,10 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import DATA, log
-from .agent import KB, handle
+from . import log
+from .agent import handle
 from .engines import ENGINES, EngineError, make_engine
+from .store import DEFAULT, Store, StoreError
 from .taxonomy import TYPES
 
 
@@ -46,7 +47,7 @@ class Queue:
 
     def view(self):
         return {"engine": self.engine.name, "model": self.engine.model, "items": list(self.items.values()),
-                "types": {k: t.name for k, t in TYPES.items()}, "kb": KB}
+                "types": {k: t.name for k, t in TYPES.items()}, "kb": self.engine.store.kb, "store": self.engine.store.name}
 
 
 def make_handler(queue, port):
@@ -97,14 +98,19 @@ def main():
     p.add_argument("--engine", choices=ENGINES, default="rules")
     p.add_argument("--model")
     p.add_argument("--port", type=int, default=8020)
-    p.add_argument("--tickets", default=str(DATA / "demo-tickets.json"))
+    p.add_argument("--store", default=str(DEFAULT), help="store folder")
+    p.add_argument("--tickets", help="default: demo-tickets.json in the store folder")
     p.add_argument("--log", default="runs/agent-log.jsonl")
     args = p.parse_args()
     try:
-        engine = make_engine(args.engine, args.model)
-    except EngineError as err:
+        store = Store(args.store)
+        engine = make_engine(args.engine, args.model, store)
+        tickets = json.loads(Path(args.tickets or store.folder / "demo-tickets.json").read_text(encoding="utf-8"))
+        if not tickets:
+            raise StoreError("there are no tickets to show; add some to demo-tickets.json or pass --tickets")
+    except (EngineError, StoreError, OSError) as err:
         sys.exit(f"error: {err}")
-    queue = Queue(json.loads(Path(args.tickets).read_text(encoding="utf-8")), engine, args.log)
+    queue = Queue(tickets, engine, args.log)
     server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(queue, args.port))
     threading.Thread(target=queue.prepare, daemon=True).start()
     print(f"http://127.0.0.1:{args.port}  engine: {engine.name}", flush=True)

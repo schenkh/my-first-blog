@@ -1,0 +1,6 @@
+{
+  "name": "Harrowmint",
+  "about": "an online homeware store",
+  "order_pattern": "HM-\\d{5}",
+  "macros": true
+}
