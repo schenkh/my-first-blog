@@ -2,7 +2,7 @@
   const CONFIG = JSON.parse(document.getElementById('config').textContent), X = makeXray(CONFIG), $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), num = n => Math.round(n).toLocaleString('en-US'), pct = n => Math.round(n * 100) + '%';
   const range = (a, b) => num(a) === num(b) ? num(a) : `${num(a)}–${num(b)}`;
-  const LABEL = { automate: 'Automate', assist: 'Draft helps', human: 'Keep with a person' }, NAMES = { en: 'English', pl: 'Polish', ru: 'Russian' };
+  const LABEL = { automate: 'Automate', assist: 'AI helps a person', human: 'Keep with a person' }, NAMES = { en: 'English', pl: 'Polish', ru: 'Russian' };
   let files = [], data = null, run = 0;
 
   const table = (head, rows) => `<div class="scroll"><table><thead><tr>${head.map(([h, n, c]) => `<th class="${c || (n ? 'n' : '')}">${h}</th>`).join('')}</tr></thead><tbody>${
@@ -12,13 +12,13 @@
     const a = r.assumptions, best = r.rows.filter(x => x.hours_high).sort((x, y) => y.hours_high - x.hours_high).slice(0, 3), top = r.rows[0].tickets;
     const other = r.rows.find(x => x.type === 'other'), bad = t => `<p class="bad">${t}</p>`, out = [];
     out.push(`<h2 id="result" tabindex="-1">${sample ? 'Sample: a fictional store' : 'What your tickets are made of'}</h2><p class="soft">${num(r.tickets)} tickets, ${r.from} to ${r.to}</p>`);
-    out.push(`<div class="figs"><div><b>${num(r.per_month)}</b><span>tickets a month</span></div><div><b>${pct(r.automate_share)}</b><span>are types a draft can answer</span></div><div><b>${range(r.hours_low, r.hours_high)}</b><span>hours saved a month, estimated</span></div></div>`);
+    out.push(`<div class="figs"><div><b>${num(r.per_month)}</b><span>tickets a month</span></div><div><b>${pct(r.automate_share)}</b><span>are types an AI agent could answer</span></div><div><b>${range(r.hours_low, r.hours_high)}</b><span>hours saved a month, estimated</span></div></div>`);
     if (r.days < 28) out.push(bad(`These tickets cover only ${r.days} day${r.days === 1 ? '' : 's'}, so the monthly figures are rough.`));
     if (r.with_message < 0.5) out.push(bad('Most of these tickets have only a subject line, no message, so the sorting is less certain.'));
     if (other && other.share > 0.35) out.push(bad(`${pct(other.share)} of tickets matched no known type, so the hours are probably too low. The sorting knows English, Polish and Russian only.`));
     if (r.hourly_cost) {
       const lo = r.hours_low * r.hourly_cost, hi = r.hours_high * r.hourly_cost, fee = CONFIG.retainer;
-      out.push(`<p>At $${esc(r.hourly_cost)} an hour, that is <strong>$${num(lo)}–$${num(hi)}</strong> of support time a month. Monthly care costs $${num(fee)}, so ${lo > fee ? 'on these estimates it would pay for itself.' : hi < fee ? 'it would cost more than it saves. I would not recommend it.' : 'it could go either way. A pilot would settle it.'}</p>`);
+      out.push(`<p>At $${esc(r.hourly_cost)} an hour, that is <strong>$${num(lo)}–$${num(hi)}</strong> of support time a month. Monthly care costs $${num(fee)}, and your AI agent has its own fees. ${lo > 2 * fee ? 'On these estimates it would pay for itself.' : hi < fee ? 'It would cost more than it saves. I would not recommend it.' : 'It could go either way. The review would settle it.'}</p>`);
     }
     if (best.length) out.push(`<h3>Start with ${best.length > 1 ? `these ${best.length}` : 'this one'}</h3>` + table([['Request type'], ['Hours saved a month', 1], ['Why it fits']], best.map(x => [`<strong>${esc(x.name)}</strong>`, range(x.hours_low, x.hours_high), esc(x.why)])));
     out.push('<h3>All request types</h3>' + table([['Request type'], ['', 0, 'bar'], ['Tickets', 1], ['Share', 1], ['Min each', 1], ['Hours saved / month', 1], ['Recommendation']],
@@ -26,8 +26,8 @@
     if (r.rows.some(x => !x.minutes_measured)) out.push(`<p class="soft">* Assumed ${a.handle_minutes} minutes, because the export has too few handling times for this type.</p>`);
     out.push('<h3>Check the sorting yourself</h3><p>Do these subjects belong under these types? If many look wrong, the hours above are wrong too. Email addresses and long numbers are hidden, but names are not.</p>' + table([['Request type'], ['Examples']], r.rows.map(x => [esc(x.name), x.examples.map(esc).join('<br>')])));
     const share = k => a.usable_share[k].map(pct).join('–');
-    out.push('<h3>How the hours are estimated</h3><p>Tickets a month × share with a usable draft × (handling time − review time). A person still approves every reply.</p>' + table([['Assumption'], ['Automate', 1], ['Draft helps', 1]],
-      [['Share of drafts usable with little or no editing', share('automate'), share('assist')], ['Minutes to review a draft', a.review_minutes.automate, a.review_minutes.assist]]) + '<p>The usable share is an assumption, not a result. Only a pilot on your own tickets measures it.</p>');
+    out.push('<h3>How the hours are estimated</h3><p>Tickets a month × share answered well × (handling time − checking time). It assumes a person still checks each reply, so it is a cautious estimate.</p>' + table([['Assumption'], ['Automate', 1], ['AI helps a person', 1]],
+      [['Share of replies usable with little or no editing', share('automate'), share('assist')], ['Minutes to check a reply', a.review_minutes.automate, a.review_minutes.assist]]) + '<p>The usable share is an assumption, not a result. Only a pilot on your own tickets measures it.</p>');
     out.push(`<p class="soft">Languages: ${Object.entries(r.languages).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${NAMES[k]} ${pct(v / r.tickets)}`).join(', ')}.</p>`);
     const left = Object.entries(r.skipped).filter(([k]) => k !== X.NO_UNIT);
     if (left.length) out.push(`<p class="soft">Left out: ${left.map(([k, v]) => `${num(v)} ${esc(k)}`).join(', ')}.</p>`);

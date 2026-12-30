@@ -62,7 +62,7 @@ def build(site, sample, css, book):
 <style>{css}{PAGE_CSS}</style><style id="report-css">{REPORT_CSS}</style></head><body>
 <header class="top"><div class="w"><div class="who"><a href="index.html">{escape(site['name'])}</a></div>
 <h1>See what your support tickets are made of</h1>
-<p>Choose your helpdesk export. You get your most common request types, which ones could be drafted for you, and the hours that might save. It is free, and your tickets stay on your computer.</p>
+<p>Choose your helpdesk export. You get your most common request types, which ones an AI agent could answer, and the hours that might save. It is free, and your tickets stay on your computer.</p>
 <noscript><p>This tool needs JavaScript, because it runs in your browser instead of on a server.</p></noscript>
 <div class="drop" id="drop" hidden><input type="file" id="file" multiple accept=".csv,.json,.ndjson,.txt,.tsv"><label class="btn" for="file">Choose your export</label><button class="plain" id="sample" type="button">See a sample first</button>
 <p>CSV from Gorgias, Freshdesk or Zendesk, or JSON from Zendesk. You can also drop files here. Three months is ideal.</p><div id="status" role="status"></div></div></div></header>
