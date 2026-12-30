@@ -167,13 +167,14 @@ def load(paths, overrides=None, date_format=None, unit=None, since=None, until=N
     return tickets, skipped
 
 
-def analyse(tickets, skipped=None, labels=None, assumptions=ASSUMPTIONS, hourly_cost=None):
+def analyse(tickets, skipped=None, labels=None, assumptions=ASSUMPTIONS, hourly_cost=None, types=None):
+    """types: ticket ID -> request type, to use hand-checked types in place of the keyword sorting."""
     first, last = min(t["created"] for t in tickets), max(t["created"] for t in tickets)
     days = (last.date() - first.date()).days + 1
     months = days / 30.44
     groups = defaultdict(list)
     for t in tickets:
-        t["type"], _ = classify(t["subject"], t["body"])
+        t["type"] = (types or {}).get(t["id"]) or classify(t["subject"], t["body"])[0]
         t["language"] = detect_language(t["subject"] + " " + t["body"])
         groups[t["type"]].append(t)
 

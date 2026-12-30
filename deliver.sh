@@ -13,6 +13,7 @@ mkdir -p docs samples
 "$PYTHON" -m supportkit.xray data/synthetic/tickets.csv --store Harrowmint --labels data/synthetic/labels.csv --synthetic
 cp runs/xray/report.html docs/sample-xray.html
 cp runs/xray/summary.json samples/xray.json
+"$PYTHON" -m supportkit.sample_review
 
 judge=""; [ "$engine" = rules ] || judge="--judge"
 status=0

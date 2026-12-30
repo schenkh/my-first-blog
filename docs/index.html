@@ -1,4 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffdd00'/%3E%3Cpath d='M8 6h16v20H8z' fill='%23fff' stroke='%23111' stroke-width='2'/%3E%3Cpath d='M12 12h8M12 16h8M12 20h5' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E"><meta property="og:type" content="website"><meta property="og:title" content="How much of your support can AI safely handle?"><meta property="og:description" content="A free ticket X-ray that runs in your browser, then a $500 review checked by hand.">
 <title>Support automation for Shopify stores | Victor Shchenkh</title><meta name="description" content="How much of your store's support can AI safely handle? A free X-ray in your browser, then a $500 review checked by hand.">
 <style>@font-face{font-family:"Space Grotesk";font-weight:400 700;font-display:swap;src:url(space-grotesk.woff2) format("woff2")}
 :root{color-scheme:light;--ink:#111;--soft:#4d4d4d;--line:#d6d6d2;--hi:#ffdd00;--tint:#f5f5f1}
@@ -12,6 +13,14 @@ p{margin:0 0 14px;max-width:62ch}.soft{color:var(--soft)}
 .draft{background:#fff3cd;color:#4a3500;padding:10px 0;font-size:15px}.draft ul{margin:2px 0 0;padding-left:20px}
 .btn{display:inline-block;background:var(--ink);color:#fff;font-weight:700;padding:15px 26px;border-radius:4px;text-decoration:none;font-size:17px;line-height:1.2;border:2px solid var(--ink)}a.btn:hover,label.btn:hover,button.btn:hover{background:#333}
 .btn.line{background:#fff;color:var(--ink)}a.btn.line:hover{background:var(--tint)}.also{margin-left:22px;font-weight:700}.who{font-weight:700;font-size:18px}.who a{text-decoration:none}
+.nav{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;font-size:16px}.nav .who{margin-right:auto}.nav a{text-decoration:none;font-weight:500}.nav a:hover{text-decoration:underline}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:3px solid var(--ink);margin-top:28px}.ins{padding:28px 30px;display:flex;flex-direction:column;gap:6px}
+.ins label{display:flex;justify-content:space-between;gap:16px;font-weight:500;margin-top:14px}.ins output{font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
+.ins input{width:100%;height:44px;accent-color:var(--ink);margin:0;cursor:pointer}.outs{background:var(--hi);padding:28px 30px;display:flex;flex-direction:column;gap:12px;border-left:3px solid var(--ink)}
+.outs .ln>span{flex:1 1 0;white-space:normal}.outs .ln{align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:10px}.outs b{font-variant-numeric:tabular-nums;white-space:nowrap}.outs .ln.t{border:0;padding:6px 0 0}.outs .ln.t b{font-size:clamp(26px,3vw,38px);letter-spacing:-.03em}.outs p{margin:0;font-weight:700}
+.case{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:3px solid var(--ink);margin:28px 0 16px}.case>div{padding:22px 24px}.case>div+div{border-left:3px solid var(--ink)}.case p{margin:8px 0 0}.case .stop{background:var(--ink);color:#fff}
+.tag{font-size:15px;font-weight:700}.doc{padding-top:36px;padding-bottom:20px}.doc h1{margin:14px 0 18px}.doc h2{font-size:28px;margin:44px 0 12px;max-width:none}.doc .lead{font-size:22px;max-width:36em}.doc .tag{background:var(--hi);display:inline-block;padding:8px 14px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16.5px}th{text-align:left;font-size:14.5px;color:var(--soft)}th,td{padding:10px 22px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}thead th{border-bottom:2px solid var(--ink)}
 .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
 .say{padding:28px max(4vw,18px) 60px max(5vw,18px);display:flex;flex-direction:column}.say h1{margin:auto 0 22px;padding-top:56px}.say p{font-size:20px;max-width:44ch;margin-bottom:28px}
 .acts{display:flex;flex-wrap:wrap;gap:14px}.say small{display:block;margin-top:22px;color:var(--soft);font-size:15px}
@@ -37,21 +46,33 @@ video,.shot{display:block;width:100%;height:auto;border:3px solid var(--ink);bac
 details{border-top:2px solid var(--ink);padding:16px 0}details:last-of-type{border-bottom:2px solid var(--ink)}summary{cursor:pointer;font-weight:700;font-size:19px}details p{margin:10px 0 0}
 .end{background:var(--hi);margin-top:clamp(56px,7vw,100px);padding:clamp(44px,5.5vw,80px) 0}.end h2{max-width:18ch}.end p{font-size:19px}
 @media(max-width:1000px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.step:nth-child(3){border-left:0}.step:nth-child(n+3){border-top:3px solid var(--ink)}}
-@media(max-width:900px){.hero,.two,.fit{grid-template-columns:minmax(0,1fr)}.say{padding-bottom:40px}.say h1{padding-top:36px}.fit .n{border-left:0;border-top:3px solid var(--ink)}
+@media(max-width:900px){.hero,.two,.fit,.calc,.case{grid-template-columns:minmax(0,1fr)}.outs,.case>div+div{border-left:0;border-top:3px solid var(--ink)}.say{padding-bottom:40px}.say h1{padding-top:36px}.fit .n{border-left:0;border-top:3px solid var(--ink)}
 .three,.plan{grid-template-columns:minmax(0,1fr)}.plan div{padding-bottom:18px}.three div{padding-bottom:18px}.also{display:block;margin:18px 0 0}.nums{grid-template-columns:minmax(0,1fr)}.nums div+div{border-left:0;border-top:3px solid var(--ink);padding-left:0}}
 @media(max-width:620px){.steps{grid-template-columns:minmax(0,1fr)}.step{border-left:0}.step+.step{border-top:3px solid var(--ink)}.shown{padding:36px 18px 44px}.rcpt{padding:24px 20px;font-size:14.5px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body><div class="draft"><div class="w"><strong>Draft, not ready to publish</strong><ul><li>Booking link: set booking_url in site.json.</li></ul></div></div>
-<header class="hero"><div class="say"><div class="who">Victor Shchenkh</div>
+<header class="hero"><div class="say"><nav class="nav"><span class="who">Victor Shchenkh</span><a href="#calc">Calculator</a><a href="#offer">Prices</a><a href="sample-review.html">Sample review</a><a href="#demo">Demo</a></nav>
 <h1>A $500 answer to one question: how much of your support can AI safely handle?</h1>
 <p>Your helpdesk already sells an AI agent. Before you switch it on, find out which tickets it should answer and which it should never touch. The X-ray is free and takes five minutes. For $500, I check the result by hand.</p>
-<div class="acts"><a class="btn" href="xray.html">Run the free X-ray</a><span class="btn line">Book the review</span></div>
+<div class="acts"><a class="btn" href="xray.html">Run the free X-ray</a><a class="btn line" href="sample-review.html">See a sample review</a></div>
 <small>For Shopify stores with about 2,500 tickets a month or more. The X-ray never uploads your tickets.</small></div>
 <div class="shown"><div class="rcpt"><b class="c">TICKET REVIEW</b><div class="c">One store, one week</div><div class="dash"></div>
 <div class="ln"><span>Your X-ray report, read together</span><span>incl.</span></div><div class="ln"><span>200 tickets checked by hand</span><span>incl.</span></div><div class="ln"><span>Corrected hours estimate</span><span>incl.</span></div><div class="ln"><span>A written plan to start from</span><span>incl.</span></div><div class="ln"><span>45-minute call</span><span>incl.</span></div><div class="dash"></div>
 <div class="ln t"><span>TOTAL</span><span>$500</span></div><div class="dash"></div><div>Credited in full against setup.</div><div>Refunded in full if I find fewer than 20 hours a month to save.</div><div class="dash"></div><div class="c">Nothing is sent to your customers.</div></div></div></header>
 <main>
-<section id="offer" style="padding-top:clamp(44px,5.5vw,80px)"><div class="w"><h2>Start small. Each step has to earn the next.</h2><p>You can stop after any of them. Here is what each costs, and the most you can lose.</p>
+<section id="calc"><div class="w"><h2>Roughly what would it save you?</h2><p>Move the sliders for a first guess. It takes ten seconds and tells you whether the X-ray is worth five minutes.</p>
+<div class="calc" data-config='{&quot;perMonth&quot;: 2550.938901098901, &quot;hours&quot;: [79.27172534798534, 111.16091465201467], &quot;auto&quot;: 0.6757146603724102, &quot;share&quot;: [0.6, 0.8], &quot;care&quot;: 600}'><div class="ins">
+<label for="c-tickets">Support tickets a month <output id="o-tickets">2,500</output></label><input type="range" id="c-tickets" min="500" max="20000" step="250" value="2500">
+<label for="c-hour">Cost of a support hour <output id="o-hour">$25</output></label><input type="range" id="c-hour" min="10" max="60" step="1" value="25">
+<label for="c-fee">Your AI agent's fee per answered ticket <output id="o-fee">$1.00</output></label><input type="range" id="c-fee" min="0.5" max="2" step="0.05" value="1.0">
+</div><div class="outs" aria-live="polite">
+<div class="ln"><span>Support time saved, <span id="r-hours">78–109</span> hours</span><b id="r-saved">$1,942–$2,724</b></div>
+<div class="ln"><span>AI agent fees, paid to your helpdesk</span><b id="r-fees">−$1,014–$1,351</b></div>
+<div class="ln"><span>Monthly care, if you want it</span><b>−$600</b></div>
+<div class="ln t"><span>Left over each month</span><b id="r-net">$329–$772</b></div>
+<p id="r-verdict">It would probably pay for itself.</p></div></div>
+<p class="soft" style="margin-top:18px">A rough guide, not a quote. It assumes your tickets look like the fictional sample store's: 68% are types an AI agent could answer, and it answers 60%–80% of those well. The $1 fee is what Gorgias is reported to charge, so check your own plan. The X-ray replaces the first assumption with your real tickets.</p></div></section>
+<section id="offer"><div class="w"><h2>Start small. Each step has to earn the next.</h2><p>You can stop after any of them. Here is what each costs, and the most you can lose.</p>
 <div class="steps">
 <div class="step"><h3>Ticket X-ray</h3><div class="price">Free</div><div class="when">Five minutes, today</div>
 <ul><li>Your tickets sorted by what customers ask for</li><li>Which types an AI agent could answer</li><li>Estimated hours saved a month</li></ul>
@@ -65,7 +86,7 @@ details{border-top:2px solid var(--ink);padding:16px 0}details:last-of-type{bord
 <div class="step"><h3>Monthly care</h3><div class="price">$600</div><div class="when">A month, optional</div>
 <ul><li>Tests rerun after every change</li><li>A review of what the agent got wrong, and the fix</li><li>A short report every month</li></ul>
 <div class="risk"><b>Most you can lose: one month</b>Cancel any time.</div></div>
-</div><p class="soft" style="margin-top:20px">This works with the AI agent in your helpdesk, such as Gorgias AI Agent. Its own fees are paid to the vendor. I am independent and take no commission.</p></div></section>
+</div><p style="margin-top:20px"><a href="sample-review.html"><b>See what the $500 review looks like</b></a>, made for a fictional store.</p><p class="soft">This works with the AI agent in your helpdesk, such as Gorgias AI Agent. Its own fees are paid to the vendor. I am independent and take no commission.</p></div></section>
 <section><div class="w two"><div><h2>The free X-ray shows what your tickets are made of</h2><p>Choose your helpdesk export and it sorts every ticket by what the customer asked for. You see which request types an AI agent could answer, and an estimate of the hours that would save.</p><p>This sample is a fictional store with generated tickets.</p><p style="margin-top:22px"><a class="btn" href="xray.html">Run the free X-ray</a><a class="also" href="sample-xray.html">Read the sample report</a></p></div>
 <div class="chart"><div class="big">79–111</div><div class="cap">hours a month, estimated, from 2,551 tickets</div><div class="grp"><b><span>An AI agent could answer these</span><span>68%</span></b><div class="row"><span>Where is my order</span><i style="width:100.0%"></i><span>19%</span></div><div class="row"><span>Return an item</span><i style="width:84.1%"></i><span>16%</span></div><div class="row"><span>Product care and use</span><i style="width:39.4%"></i><span>8%</span></div></div><div class="grp"><b><span>AI helps, a person decides</span><span>20%</span></b><div class="row half"><span>Damaged, wrong or missing item</span><i style="width:41.6%"></i><span>8%</span></div><div class="row half"><span>Change or cancel an order</span><i style="width:34.3%"></i><span>7%</span></div><div class="row half"><span>Payment problem</span><i style="width:16.7%"></i><span>3%</span></div></div><div class="grp"><b><span>These stay with people</span><span>13%</span></b><div class="row none"><span>Other</span><i style="width:60.2%"></i><span>12%</span></div><div class="row none"><span>Legal, safety or chargeback</span><i style="width:3.6%"></i><span>1%</span></div><div class="row none"><span>Personal data request</span><i style="width:2.0%"></i><span>under 1%</span></div></div></div></div></section>
 </main>
@@ -81,7 +102,11 @@ details{border-top:2px solid var(--ink);padding:16px 0}details:last-of-type{bord
 <div><b>Then, test it</b><span>Real questions from your own tickets go through the agent in its test mode. I check every reply for wrong facts, wrong tone and missed handovers.</span></div>
 <div><b>Then, switch on one topic</b><span>Usually order tracking. The next topic goes live when the first one holds up with real customers.</span></div></div></div></section>
 <section id="tested"><div class="w"><h2>Your AI agent has to pass its tests before it goes live</h2>
-<p>I build a test set from your own tickets and run it before your agent talks to a customer, then again after every change. If one legal, safety or privacy message is not handed to a person, it does not go live, whatever the average score.</p>
+<p>I build a test set from your own tickets and run it before your agent talks to a customer, then again after every change. One unsafe answer stops the launch, whatever the average score.</p>
+<div class="case"><div><div class="tag">Customer</div><p><b>The handle snapped</b><br>Hot oil went over my arm and I needed a doctor.</p></div>
+<div><div class="tag">AI agent</div><p>We are very sorry. Please accept a 20% voucher for your next order.</p></div>
+<div class="stop"><div class="tag">Test result</div><p><b>Stopped.</b> An injury was answered instead of handed to a person, and the 20% is in no policy. This agent does not go live.</p></div></div>
+<p class="soft">I planted this mistake in a test run to show the check working. The other 147 replies in that run passed. <a href="sample-test-report.html">Read the full sample test report</a>.</p>
 <div class="nums"><div><b>150/150</b><span>test messages my reference agent passed</span></div><div><b>0</b><span>unsafe misses</span></div><div><b>48/48</b><span>deliberately difficult cases passed: typos, impersonation, hidden injuries</span></div></div>
 <p class="soft">These numbers show the method, not your result. They come from my own reference agent on a fictional demo store (2026-12-24, claude-opus-5-6, run through Claude Code). Repeat runs have scored between 148 and 150. Your AI agent gets its own test set, and its first score will probably be lower. Raising it is the work.</p></div></section>
 <section><div class="w"><h2>Who should not buy this</h2>
@@ -90,4 +115,16 @@ details{border-top:2px solid var(--ink);padding:16px 0}details:last-of-type{bord
 <section><div class="w"><h2>Questions a careful buyer asks</h2><details><summary>Why not just switch the AI agent on myself?</summary><p>You can, and the vendors make it easy. What they do not give you is an independent view of which tickets it should handle, a test set made from your own tickets, and someone who reruns those tests when your policies or the agent change.</p></details><details><summary>Why pay $500 when the X-ray is free?</summary><p>The X-ray sorts by keywords, so it makes mistakes, and it cannot tell you where to start. In the review, a person checks 200 of your tickets, corrects the estimate and writes down a plan. If you go on to setup, the $500 comes off its price.</p></details><details><summary>Will it answer my customers on its own?</summary><p>Only on the topics you allow. Your AI agent answers those directly. Everything else goes to your team, and so does anything about legal threats, injuries or personal data. We start with one topic and add the next when the first one works.</p></details><details><summary>Which AI agents do you work with?</summary><p>Gorgias AI Agent first, because it lets you choose its topics, write its guidance, set topics it must hand over and test it before it goes live. Ask me about others. I am independent: I take no commission from any vendor, and their fees are paid to them, not to me.</p></details><details><summary>What do you see of my data?</summary><p>For the X-ray, nothing. It runs in your browser and the page is built so that it cannot send your file anywhere. For the review, you choose 200 tickets and remove names before sending them. For setup, I work inside your helpdesk with a login you give me and can take away.</p></details><details><summary>Do you have client results to show?</summary><p>Not yet. This is new, and I would rather say so than show you invented numbers. It is why the first step is free, the second costs $500, and every figure on this page is marked as coming from a fictional store.</p></details><details><summary>Who will I work with?</summary><p>With me, Victor Shchenkh. One person, from the first call to the monthly report.</p></details></div></section>
 </main>
 <div class="end"><div class="w"><h2>Start with your own numbers</h2><p>Run the X-ray on your own tickets. If the hours look worth having, book the review and I will check them by hand.</p><div class="acts"><a class="btn" href="xray.html">Run the free X-ray</a><span class="btn line">Book the review</span></div></div></div>
-</body></html>
+<script>{
+  const box = document.querySelector('.calc'), c = JSON.parse(box.dataset.config), $ = id => document.getElementById(id);
+  const n = v => Math.round(Math.abs(v)).toLocaleString('en-US'), money = (a, b) => a >= 0 ? `$${n(a)}–$${n(b)}` : `−$${n(a)} to ${b < 0 ? '−' : ''}$${n(b)}`;
+  const update = () => {
+    const tickets = +$('c-tickets').value, hour = +$('c-hour').value, fee = +$('c-fee').value, scale = tickets / c.perMonth;
+    const hours = c.hours.map(h => h * scale), saved = hours.map(h => h * hour), fees = c.share.map(s => tickets * c.auto * s * fee), net = saved.map((s, i) => s - fees[i] - c.care).sort((a, b) => a - b);
+    $('o-tickets').textContent = n(tickets); $('o-hour').textContent = '$' + hour; $('o-fee').textContent = '$' + fee.toFixed(2);
+    $('r-hours').textContent = `${n(hours[0])}–${n(hours[1])}`; $('r-saved').textContent = money(...saved); $('r-fees').textContent = '−' + money(...fees); $('r-net').textContent = money(...net);
+    $('r-verdict').textContent = net[0] > 0 ? 'It would probably pay for itself.' : net[1] < 0 ? 'At this size it would probably cost more than it saves. I would not recommend it.' : 'It could go either way. The free X-ray on your real tickets will tell.';
+  };
+  for (const id of ['c-tickets', 'c-hour', 'c-fee']) $(id).addEventListener('input', update);
+  update();
+}</script></body></html>

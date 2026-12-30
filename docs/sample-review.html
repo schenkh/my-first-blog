@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffdd00'/%3E%3Cpath d='M8 6h16v20H8z' fill='%23fff' stroke='%23111' stroke-width='2'/%3E%3Cpath d='M12 12h8M12 16h8M12 20h5' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E">
+<title>Sample ticket review | Victor Shchenkh</title><meta name="description" content="A sample of the ticket review, made for a fictional store.">
+<style>@font-face{font-family:"Space Grotesk";font-weight:400 700;font-display:swap;src:url(space-grotesk.woff2) format("woff2")}
+:root{color-scheme:light;--ink:#111;--soft:#4d4d4d;--line:#d6d6d2;--hi:#ffdd00;--tint:#f5f5f1}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;color:var(--ink);background:#fff;font:18px/1.5 "Space Grotesk","Segoe UI","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:0 auto;padding-left:max(5vw,18px);padding-right:max(5vw,18px)}img{max-width:100%}
+a{color:inherit;text-underline-offset:3px}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1a5fd0;outline-offset:3px}
+h1,h2,h3{font-weight:700;letter-spacing:-.03em;line-height:1.04;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,4.7vw,62px)}h2{font-size:clamp(30px,3.4vw,44px);max-width:21ch;margin-bottom:18px}h3{font-size:23px;letter-spacing:-.015em}
+p{margin:0 0 14px;max-width:62ch}.soft{color:var(--soft)}
+.draft{background:#fff3cd;color:#4a3500;padding:10px 0;font-size:15px}.draft ul{margin:2px 0 0;padding-left:20px}
+.btn{display:inline-block;background:var(--ink);color:#fff;font-weight:700;padding:15px 26px;border-radius:4px;text-decoration:none;font-size:17px;line-height:1.2;border:2px solid var(--ink)}a.btn:hover,label.btn:hover,button.btn:hover{background:#333}
+.btn.line{background:#fff;color:var(--ink)}a.btn.line:hover{background:var(--tint)}.also{margin-left:22px;font-weight:700}.who{font-weight:700;font-size:18px}.who a{text-decoration:none}
+.nav{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;font-size:16px}.nav .who{margin-right:auto}.nav a{text-decoration:none;font-weight:500}.nav a:hover{text-decoration:underline}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:3px solid var(--ink);margin-top:28px}.ins{padding:28px 30px;display:flex;flex-direction:column;gap:6px}
+.ins label{display:flex;justify-content:space-between;gap:16px;font-weight:500;margin-top:14px}.ins output{font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
+.ins input{width:100%;height:44px;accent-color:var(--ink);margin:0;cursor:pointer}.outs{background:var(--hi);padding:28px 30px;display:flex;flex-direction:column;gap:12px;border-left:3px solid var(--ink)}
+.outs .ln>span{flex:1 1 0;white-space:normal}.outs .ln{align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:10px}.outs b{font-variant-numeric:tabular-nums;white-space:nowrap}.outs .ln.t{border:0;padding:6px 0 0}.outs .ln.t b{font-size:clamp(26px,3vw,38px);letter-spacing:-.03em}.outs p{margin:0;font-weight:700}
+.case{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:3px solid var(--ink);margin:28px 0 16px}.case>div{padding:22px 24px}.case>div+div{border-left:3px solid var(--ink)}.case p{margin:8px 0 0}.case .stop{background:var(--ink);color:#fff}
+.tag{font-size:15px;font-weight:700}.doc{padding-top:36px;padding-bottom:20px}.doc h1{margin:14px 0 18px}.doc h2{font-size:28px;margin:44px 0 12px;max-width:none}.doc .lead{font-size:22px;max-width:36em}.doc .tag{background:var(--hi);display:inline-block;padding:8px 14px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16.5px}th{text-align:left;font-size:14.5px;color:var(--soft)}th,td{padding:10px 22px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}thead th{border-bottom:2px solid var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+.say{padding:28px max(4vw,18px) 60px max(5vw,18px);display:flex;flex-direction:column}.say h1{margin:auto 0 22px;padding-top:56px}.say p{font-size:20px;max-width:44ch;margin-bottom:28px}
+.acts{display:flex;flex-wrap:wrap;gap:14px}.say small{display:block;margin-top:22px;color:var(--soft);font-size:15px}
+.shown{background:var(--hi);padding:56px max(4vw,18px) 64px;display:flex;align-items:center;justify-content:center}
+.rcpt{background:#fff;width:100%;max-width:440px;padding:32px 30px 34px;font:15.5px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;display:flex;flex-direction:column;gap:13px;box-shadow:10px 12px 0 var(--ink)}
+.rcpt .c{text-align:center}.rcpt b.c{font-size:19px}.ln{display:flex;justify-content:space-between;gap:16px}.ln span:last-child{white-space:nowrap}.ln.t{font-weight:700;font-size:20px}.dash{border-top:2px dashed var(--ink)}
+.proof{background:var(--ink);color:#fff;padding:clamp(44px,6vw,80px) 0}.proof h2{max-width:22ch}.proof>.w>p{color:#d0d0cc;font-size:19px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:32px}.three div{border-top:3px solid var(--hi);padding:18px 26px 0 0}.three b{display:block;font-size:21px;margin-bottom:6px}.three span{color:#d0d0cc}
+section{padding:clamp(52px,7vw,100px) 0 0}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:30px;border:3px solid var(--ink)}
+.step{padding:26px 24px 24px;display:flex;flex-direction:column;border-left:3px solid var(--ink)}.step:first-child{border-left:0}.step.y{background:var(--hi)}
+.step .price{font-size:clamp(34px,3.2vw,44px);font-weight:700;letter-spacing:-.035em;line-height:1;margin:14px 0 4px}.step .when{font-size:15px;font-weight:700;margin-bottom:16px}
+.step ul{margin:0 0 20px;padding-left:19px;font-size:16.5px}.step li{margin-bottom:6px}.step .risk{margin-top:auto;border-top:2px solid var(--ink);padding-top:14px;font-size:16px}.step .risk b{display:block}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 72px;align-items:start}
+.chart{border:3px solid var(--ink);padding:22px 26px 12px;box-shadow:10px 12px 0 var(--hi)}.chart .big{font-size:clamp(48px,6vw,80px);font-weight:700;letter-spacing:-.045em;line-height:1}.chart .cap{font-weight:700;margin:2px 0 18px}
+.grp{border-top:2px solid var(--ink);padding:10px 0 12px}.grp b{display:flex;justify-content:space-between;font-size:16px;margin-bottom:4px}
+.row{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 4.6em;gap:10px;align-items:center;font-size:15px;line-height:1.25;padding:4px 0}.row i{display:block;height:13px;background:var(--ink)}.row.half i{background:#8a8a86}.row.none i{background:none;border:2px solid var(--ink)}.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+video,.shot{display:block;width:100%;height:auto;border:3px solid var(--ink);background:#000;margin-top:26px}
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;margin-top:28px}.plan div{border-top:3px solid var(--ink);padding:18px 0 0}.plan b{display:block;font-size:22px;margin-bottom:6px}.plan span{color:var(--soft)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);margin:30px 0 22px}.nums div{padding:22px 20px 22px 0}.nums div+div{border-left:3px solid var(--ink);padding-left:26px}
+.nums b{display:block;font-size:clamp(40px,5.4vw,72px);font-weight:700;letter-spacing:-.04em;line-height:1}.nums span{font-weight:700;font-size:16px}
+.fit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:28px;border:3px solid var(--ink)}.fit div{padding:26px 28px}.fit .n{background:var(--tint);border-left:3px solid var(--ink)}.fit ul{margin:10px 0 0;padding-left:19px}.fit li{margin-bottom:6px}
+details{border-top:2px solid var(--ink);padding:16px 0}details:last-of-type{border-bottom:2px solid var(--ink)}summary{cursor:pointer;font-weight:700;font-size:19px}details p{margin:10px 0 0}
+.end{background:var(--hi);margin-top:clamp(56px,7vw,100px);padding:clamp(44px,5.5vw,80px) 0}.end h2{max-width:18ch}.end p{font-size:19px}
+@media(max-width:1000px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.step:nth-child(3){border-left:0}.step:nth-child(n+3){border-top:3px solid var(--ink)}}
+@media(max-width:900px){.hero,.two,.fit,.calc,.case{grid-template-columns:minmax(0,1fr)}.outs,.case>div+div{border-left:0;border-top:3px solid var(--ink)}.say{padding-bottom:40px}.say h1{padding-top:36px}.fit .n{border-left:0;border-top:3px solid var(--ink)}
+.three,.plan{grid-template-columns:minmax(0,1fr)}.plan div{padding-bottom:18px}.three div{padding-bottom:18px}.also{display:block;margin:18px 0 0}.nums{grid-template-columns:minmax(0,1fr)}.nums div+div{border-left:0;border-top:3px solid var(--ink);padding-left:0}}
+@media(max-width:620px){.steps{grid-template-columns:minmax(0,1fr)}.step{border-left:0}.step+.step{border-top:3px solid var(--ink)}.shown{padding:36px 18px 44px}.rcpt{padding:24px 20px;font-size:14.5px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header><div class="w" style="padding-top:28px"><div class="who"><a href="index.html">Victor Shchenkh</a></div></div></header>
+<main class="w doc"><p class="tag">Sample. Harrowmint is a fictional store with generated tickets, and the hand check here is simulated.</p>
+<h1>Ticket review for Harrowmint</h1>
+<p class="lead">An AI agent could safely answer about 76% of your tickets and save about 89–125 hours a month. Setup is worth doing, one topic at a time.</p>
+<h2>What I checked</h2><p>I read 200 of your tickets from September to November by hand and compared them with the free X-ray's sorting.</p>
+<div class="scroll"><table><thead><tr><th></th><th>X-ray estimate</th><th>After the hand check</th></tr></thead><tbody><tr><td>Tickets a month</td><td>2,551</td><td>2,551</td></tr><tr><td>Share an AI agent could answer</td><td>68%</td><td>76%</td></tr><tr><td>Hours saved a month</td><td>79–111</td><td>89–125</td></tr><tr><td>Sorting that matched my reading</td><td></td><td>83%</td></tr></tbody></table></div>
+<p>The X-ray was cautious here. It filed many order questions under "Other" because customers wrote only an order number in the subject.</p>
+<h2>Give these topics to your AI agent</h2>
+<div class="scroll"><table><thead><tr><th>Topic</th><th>Tickets a month</th><th>Why it is safe to automate</th><th>What it needs first</th></tr></thead><tbody><tr><td>Where is my order</td><td>682</td><td>Order lookup plus tracking policy</td><td>Nothing. The answer is in the order record.</td></tr><tr><td>Return an item</td><td>349</td><td>Return terms and link are fixed policy</td><td>A written rule for sale items</td></tr><tr><td>Product care and use</td><td>232</td><td>Answered from product pages</td><td>Care details for the products that have none</td></tr><tr><td>Where is my refund</td><td>186</td><td>Refund timing is policy; status is a lookup</td><td>Nothing</td></tr></tbody></table></div>
+<h2>Keep these with your team</h2>
+<div class="scroll"><table><thead><tr><th>Topic</th><th>Tickets a month</th><th>Why</th></tr></thead><tbody><tr><td>Damaged, wrong or missing item</td><td>242</td><td>Someone has to look at the photo</td></tr><tr><td>Change or cancel an order</td><td>168</td><td>Someone has to make the change in the shop</td></tr><tr><td>Payment problem</td><td>82</td><td>Someone may need to check the payment provider</td></tr><tr><td>Warranty claim</td><td>50</td><td>Someone has to judge the defect</td></tr><tr><td>Legal, safety or chargeback</td><td>18</td><td>Money, health or legal risk</td></tr></tbody></table></div>
+<h2>What I found in your policies</h2><ul><li>Your returns page does not say whether sale items can be returned. Customers ask, and your team answers it two different ways.</li><li>Your team offers a replacement before a refund for broken items, but that rule is not written anywhere.</li></ul>
+<h2>What it would cost and save</h2>
+<div class="scroll"><table><thead><tr><th></th><th>A month</th></tr></thead><tbody><tr><td>Support time saved, at $25 an hour</td><td>$2,223–$3,114</td></tr><tr><td>Your AI agent's fees, at about $1 an answered ticket</td><td>−$1,161–$1,548</td></tr><tr><td>Monthly care, if you want it</td><td>−$600</td></tr><tr><td><strong>Left over</strong></td><td><strong>$463–$967</strong></td></tr></tbody></table></div>
+<p class="soft">These are estimates. The share of tickets the agent answers well is only known once it is live.</p>
+<h2>What I recommend</h2><p>Go ahead, one topic at a time, starting with order tracking. Leave monthly care until the first topic has run for a month and you can see the real saving.</p>
+<p style="margin:36px 0 0"><a class="btn" href="xray.html">Run the free X-ray on your own tickets</a></p></main>
+<div class="end"><div class="w"><p style="margin:0"><a href="index.html"><b>Back to the offer</b></a></p></div></div></body></html>

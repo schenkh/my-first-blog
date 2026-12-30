@@ -306,6 +306,26 @@ class ExternalAgentTests(unittest.TestCase):
                 external.grade_sheet(STORE, path)
 
 
+class SiteTests(unittest.TestCase):
+    def test_calculator_says_no_to_small_stores(self):
+        from supportkit import site
+        x = site.read(site.ROOT / "samples/xray.json")
+        small, large = site.estimate(x, 500, 25, 1.0, 600), site.estimate(x, 8000, 25, 1.0, 600)
+        self.assertIn("would not recommend", site.verdict(small["net"]))
+        self.assertIn("pay for itself", site.verdict(large["net"]))
+        self.assertLessEqual(*small["net"])
+        self.assertEqual(site.money(-923.2, -850.1), "−$923 to −$850")
+
+    def test_pages_build_from_the_samples(self):
+        from supportkit import site
+        s, x = site.read(site.ROOT / "site.json"), site.read(site.ROOT / "samples/xray.json")
+        page = site.review_page(s, x, site.read(site.ROOT / "samples/review.json"))
+        self.assertIn("fictional store", page)
+        home = site.build(s, x, site.read(site.ROOT / "samples/evals-claude-code.json"), None, [])
+        for link in re.findall(r'href="([^"#:]+)"', home):
+            self.assertTrue((site.ROOT / "docs" / link).exists(), link)
+
+
 class ScorecardTests(unittest.TestCase):
     def test_review_time_counts_against_savings(self):
         events = []

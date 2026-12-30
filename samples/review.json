@@ -1,0 +1,317 @@
+{
+ "per_month": 2550.938901098901,
+ "automate_share": 0.7583267768161552,
+ "hours_low": 88.9272821978022,
+ "hours_high": 124.57107267399267,
+ "rows": [
+  {
+   "type": "order_status",
+   "name": "Where is my order",
+   "fit": "automate",
+   "why": "Order lookup plus tracking policy",
+   "tickets": 2038,
+   "share": 0.2672436401783373,
+   "per_month": 681.7221978021978,
+   "minutes": 5.1,
+   "minutes_measured": true,
+   "hours_low": 27.95061010989011,
+   "hours_high": 37.26748014652014,
+   "examples": [
+    "Paczka [number]",
+    "Where is my order [number]?",
+    "Still waiting"
+   ]
+  },
+  {
+   "type": "return_request",
+   "name": "Return an item",
+   "fit": "automate",
+   "why": "Return terms and link are fixed policy",
+   "tickets": 1042,
+   "share": 0.13663781799108313,
+   "per_month": 348.5547252747253,
+   "minutes": 5.9,
+   "minutes_measured": true,
+   "hours_low": 17.079181538461537,
+   "hours_high": 22.772242051282053,
+   "examples": [
+    "Return",
+    "Zwrot zamówienia [number]",
+    "Exchange for a bigger size"
+   ]
+  },
+  {
+   "type": "damaged_item",
+   "name": "Damaged, wrong or missing item",
+   "fit": "assist",
+   "why": "Someone has to look at the photo",
+   "tickets": 722,
+   "share": 0.0946761080514031,
+   "per_month": 241.51296703296703,
+   "minutes": 9.149999999999999,
+   "minutes_measured": true,
+   "hours_low": 7.195073809523808,
+   "hours_high": 12.951132857142854,
+   "examples": [
+    "Не тот цвет",
+    "Wrong item",
+    "Arrived broken"
+   ]
+  },
+  {
+   "type": "product_question",
+   "name": "Product care and use",
+   "fit": "automate",
+   "why": "Answered from product pages",
+   "tickets": 693,
+   "share": 0.09087332808811958,
+   "per_month": 231.8123076923077,
+   "minutes": 4.5,
+   "minutes_measured": true,
+   "hours_low": 8.113430769230769,
+   "hours_high": 10.817907692307694,
+   "examples": [
+    "Посудомойка",
+    "Patelnia żeliwna",
+    "Zmywarka"
+   ]
+  },
+  {
+   "type": "refund_status",
+   "name": "Where is my refund",
+   "fit": "automate",
+   "why": "Refund timing is policy; status is a lookup",
+   "tickets": 556,
+   "share": 0.07290847102019407,
+   "per_month": 185.98505494505494,
+   "minutes": 5.9,
+   "minutes_measured": true,
+   "hours_low": 9.113267692307693,
+   "hours_high": 12.151023589743591,
+   "examples": [
+    "Money back?",
+    "Когда вернут деньги? [number]",
+    "Kiedy zwrot pieniędzy? [number]"
+   ]
+  },
+  {
+   "type": "shipping_info",
+   "name": "Delivery cost and countries",
+   "fit": "automate",
+   "why": "Answer is fixed policy",
+   "tickets": 509,
+   "share": 0.06674534487280356,
+   "per_month": 170.2632967032967,
+   "minutes": 3.6,
+   "minutes_measured": true,
+   "hours_low": 4.426845714285715,
+   "hours_high": 5.902460952380952,
+   "examples": [
+    "Do you ship to Norway?",
+    "Koszt dostawy",
+    "Доставка"
+   ]
+  },
+  {
+   "type": "order_change",
+   "name": "Change or cancel an order",
+   "fit": "assist",
+   "why": "Someone has to make the change in the shop",
+   "tickets": 503,
+   "share": 0.06595856281143457,
+   "per_month": 168.25626373626375,
+   "minutes": 5.1,
+   "minutes_measured": true,
+   "hours_low": 2.1733100732600734,
+   "hours_high": 3.9119581318681322,
+   "examples": [
+    "Anulowanie [number]",
+    "Cancel my order [number]",
+    "Zmiana adresu"
+   ]
+  },
+  {
+   "type": "discount_code",
+   "name": "Discount code",
+   "fit": "automate",
+   "why": "Answer is fixed policy",
+   "tickets": 363,
+   "share": 0.04760031471282455,
+   "per_month": 121.42549450549451,
+   "minutes": 4.0,
+   "minutes_measured": true,
+   "hours_low": 3.642764835164835,
+   "hours_high": 4.857019780219781,
+   "examples": [
+    "Discount code not working",
+    "Kod rabatowy nie działa",
+    "Forgot my promo code"
+   ]
+  },
+  {
+   "type": "payment_issue",
+   "name": "Payment problem",
+   "fit": "assist",
+   "why": "Someone may need to check the payment provider",
+   "tickets": 245,
+   "share": 0.03212693417256753,
+   "per_month": 81.95384615384616,
+   "minutes": 7.0,
+   "minutes_measured": true,
+   "hours_low": 1.7073717948717948,
+   "hours_high": 3.0732692307692315,
+   "examples": [
+    "Płatność BLIK",
+    "Оплата не прошла",
+    "Card declined"
+   ]
+  },
+  {
+   "type": "stock_availability",
+   "name": "Back in stock",
+   "fit": "automate",
+   "why": "Answer is fixed policy",
+   "tickets": 239,
+   "share": 0.03134015211119853,
+   "per_month": 79.94681318681319,
+   "minutes": 3.0,
+   "minutes_measured": true,
+   "hours_low": 1.5989362637362636,
+   "hours_high": 2.1319150183150186,
+   "examples": [
+    "Back in stock?",
+    "Наличие",
+    "Dostępność"
+   ]
+  },
+  {
+   "type": "invoice_request",
+   "name": "VAT invoice",
+   "fit": "automate",
+   "why": "Collect the details, issue in one step",
+   "tickets": 238,
+   "share": 0.03120902176763703,
+   "per_month": 79.6123076923077,
+   "minutes": 5.1,
+   "minutes_measured": true,
+   "hours_low": 3.2641046153846154,
+   "hours_high": 4.352139487179487,
+   "examples": [
+    "Faktura [number]",
+    "Инвойс [number]",
+    "Invoice for [number]"
+   ]
+  },
+  {
+   "type": "warranty_claim",
+   "name": "Warranty claim",
+   "fit": "assist",
+   "why": "Someone has to judge the defect",
+   "tickets": 148,
+   "share": 0.01940729084710202,
+   "per_month": 49.50681318681319,
+   "minutes": 10.649999999999999,
+   "minutes_measured": true,
+   "hours_low": 1.7843080586080584,
+   "hours_high": 3.211754505494505,
+   "examples": [
+    "Warranty",
+    "Reklamacja [number]",
+    "Гарантия [number]"
+   ]
+  },
+  {
+   "type": "other",
+   "name": "Other",
+   "fit": "human",
+   "why": "Not a recognised request type",
+   "tickets": 143,
+   "share": 0.01875163912929452,
+   "per_month": 47.83428571428571,
+   "minutes": 3.9,
+   "minutes_measured": true,
+   "hours_low": 0.0,
+   "hours_high": 0.0,
+   "examples": [
+    "Сотрудничество",
+    "Współpraca",
+    "Collaboration"
+   ]
+  },
+  {
+   "type": "account_access",
+   "name": "Login and password",
+   "fit": "automate",
+   "why": "Reset steps are fixed",
+   "tickets": 105,
+   "share": 0.013768686073957514,
+   "per_month": 35.12307692307692,
+   "minutes": 3.5,
+   "minutes_measured": true,
+   "hours_low": 0.878076923076923,
+   "hours_high": 1.1707692307692308,
+   "examples": [
+    "Logowanie",
+    "Cannot log in",
+    "Не могу войти"
+   ]
+  },
+  {
+   "type": "serious_complaint",
+   "name": "Legal, safety or chargeback",
+   "fit": "human",
+   "why": "Money, health or legal risk",
+   "tickets": 53,
+   "share": 0.006949908208759507,
+   "per_month": 17.728791208791208,
+   "minutes": 18.9,
+   "minutes_measured": true,
+   "hours_low": 0.0,
+   "hours_high": 0.0,
+   "examples": [
+    "Legal action",
+    "Обращаюсь к юристу",
+    "Sprawa trafi do UOKiK"
+   ]
+  },
+  {
+   "type": "privacy_request",
+   "name": "Personal data request",
+   "fit": "human",
+   "why": "Legal deadline and identity check",
+   "tickets": 29,
+   "share": 0.003802779963283504,
+   "per_month": 9.70065934065934,
+   "minutes": 13.4,
+   "minutes_measured": true,
+   "hours_low": 0.0,
+   "hours_high": 0.0,
+   "examples": [
+    "GDPR request",
+    "RODO",
+    "Персональные данные"
+   ]
+  }
+ ],
+ "assumptions": {
+  "handle_minutes": 6.0,
+  "review_minutes": {
+   "automate": 1.0,
+   "assist": 2.0
+  },
+  "usable_share": {
+   "automate": [
+    0.6,
+    0.8
+   ],
+   "assist": [
+    0.25,
+    0.45
+   ],
+   "human": [
+    0.0,
+    0.0
+   ]
+  }
+ }
+}
