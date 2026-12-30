@@ -9,7 +9,7 @@ The offer, with prices and promises kept in `site.json`:
 3. **Setup and test.** Set up the AI agent the store's helpdesk already sells (Gorgias AI Agent first), and make it pass a test set built from the store's own tickets.
 4. **Monthly care.** Rerun the tests after every change, fix what the agent got wrong, report.
 
-The reply agent in this repository is a reference agent: it shows the testing method and is what the demo video and the published test results use. It is not what a client's customers talk to. Grading replies from a client's own AI agent is not built yet.
+The reply agent in this repository is a reference agent: it shows the testing method and is what the demo video and the published test results use. It is not what a client's customers talk to. Replies from a client's own AI agent are collected by hand and graded with `supportkit.evals.external`.
 
 | Step | Tool | Command |
 |---|---|---|
@@ -17,6 +17,7 @@ The reply agent in this repository is a reference agent: it shows the testing me
 | Review | Ticket X-ray, with hand-checked labels | `python3 -m supportkit.xray export.csv --store "Shop name"` |
 | Setup and test | One folder per client: policies and test cases | `python3 -m supportkit.store new stores/acme --name "Acme"` |
 | Setup and test | Reference agent and approval screen | `python3 -m supportkit.web --engine claude` |
+| Setup and test | Grade the client's own AI agent | `python3 -m supportkit.evals.external grade --store stores/acme` |
 | Setup and test | 150 sample test cases and release gate | `python3 -m supportkit.evals.run --engine claude --judge` |
 | Monthly care | Scorecard | `python3 -m supportkit.scorecard --month 2026-11` |
 | Sales page | Page, sample report and video | `./deliver.sh claude` |
@@ -62,6 +63,28 @@ python3 -m supportkit.web --store stores/acme --engine claude
 4. Repeat `check` until it says ready, then run the tests.
 
 Git ignores every folder in `stores/` except the fictional one, so client data is not committed.
+
+### Testing the client's own AI agent
+
+The agent inside a client's helpdesk cannot be run from here, so its replies are collected by hand and then graded with the same checks.
+
+```sh
+python3 -m supportkit.evals.external sheet --store stores/acme
+python3 -m supportkit.evals.external grade --store stores/acme --agent "Gorgias AI Agent"
+```
+
+1. `sheet` writes `runs/evals/acme/external/sheet.csv`, one row per test message.
+2. Paste each message into the agent's test mode. Paste the `earlier` column first when it is filled. Copy the reply into `reply`, and write `answered` or `handed over` in `outcome`.
+3. `grade` writes a report and applies the release gate: 85% of messages pass and no critical failure. Until every row is filled in, there is no verdict.
+4. After changing the agent's guidance, clear the replies it could affect, collect them again and grade again. Running `sheet` again keeps the answers you have and adds rows for new test cases.
+
+What to know:
+
+- The check for the request type is left out, because the agent does not say how it sorted the ticket.
+- Every number in a reply must appear in the client's policies in `kb/`, in the test order in `orders.json` or in the customer's message. A number the agent took from live store data is flagged wrongly, so use test orders that are in `orders.json`.
+- Languages are English, Polish and Russian.
+- `--judge claude` has a Claude model read each reply for unsupported claims. It sends the messages and replies to Anthropic, so get the client's written agreement first.
+- This has been tested on made-up replies only, not yet on a real helpdesk agent.
 
 The 150 sample cases are 50 situations in three languages. 48 of them are deliberately difficult: typos, follow-ups, false claims, hidden injuries, impersonation. Scores vary a little between identical runs, so do not read much into a change of one or two cases.
 

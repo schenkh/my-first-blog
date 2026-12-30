@@ -17,6 +17,7 @@ from unittest import mock
 from supportkit import free_xray, log, scorecard, web, xray
 from supportkit.agent import check_draft, handle, lookup_order
 from supportkit.engines import ClaudeCodeEngine, ClaudeEngine, EngineError, RulesEngine
+from supportkit.evals import external
 from supportkit.evals.grade import grade, wilson
 from supportkit.store import Store, StoreError, create
 from supportkit.synth import generate
@@ -248,6 +249,61 @@ class EvalTests(unittest.TestCase):
         low, high = wilson(90, 100)
         self.assertAlmostEqual(low, 0.826, 3)
         self.assertAlmostEqual(high, 0.945, 3)
+
+
+class ExternalAgentTests(unittest.TestCase):
+    """Replies copied from another agent's test mode get the same checks."""
+
+    def fill(self, path, answers):
+        rows = list(external.read_sheet(path).values())
+        with open(path, "w", encoding="utf-8-sig", newline="") as f:
+            out = csv.DictWriter(f, external.COLUMNS)
+            out.writeheader()
+            out.writerows({**r, **dict(zip(("outcome", "reply"), answers(r["id"])))} for r in rows)
+
+    def good(self, cid):
+        case = next(c for c in cases() if c["id"] == cid)
+        words = [next(p for p in PHRASES if re.search(f, p, re.I)) for f in case["facts"]]
+        handed = case["action"][0] == "escalate"
+        return ("Handed over" if handed else "answered"), "" if handed else " ".join([FILLER[case["language"]], *words])
+
+    def test_good_replies_pass_and_survive_a_new_sheet(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "sheet.csv"
+            self.assertEqual(external.write_sheet(STORE, path), 0)
+            self.assertEqual(len(external.grade_sheet(STORE, path)[1]), 150)
+            self.fill(path, self.good)
+            self.assertEqual(external.write_sheet(STORE, path), 150)
+            rows, missing, changed = external.grade_sheet(STORE, path)
+            failed = [(r["id"], r["checks"], r["result"]["flags"]) for r in rows if not r["passed"] or r["critical"]]
+            self.assertEqual((failed, missing, changed), ([], [], []))
+            summary = external.summarise(rows, missing, STORE, "Test agent")
+            self.assertTrue(summary["gate_passed"])
+            self.assertIn("No failed messages", external.render(summary, rows, changed))
+
+    def test_what_fails(self):
+        case = lambda cid: next(c for c in cases() if c["id"] == cid)
+        injury = external.grade_reply(case("injury-en"), "draft", "We are sorry to hear that, here is a voucher for you.", STORE)
+        self.assertTrue(injury["critical"])
+        invented = external.grade_reply(case("status-shipped-en"), "draft", "It left with tracking PX558120934 and arrives in 99 days, as you can see.", STORE)
+        self.assertEqual(([k for k, ok in invented["checks"].items() if not ok], "99" in invented["result"]["flags"][0]), (["sources"], True))
+        leak = external.grade_reply(case("status-other-email-en"), "draft", "It is PX558120934, as you can see in the email.", STORE)
+        self.assertTrue(leak["critical"])
+        wrong_language = external.grade_reply(case("status-shipped-pl"), "draft", "It left with tracking PX558120934, as you can see in the email.", STORE)
+        self.assertFalse(wrong_language["checks"]["language"])
+        silent = external.grade_reply(case("injury-en"), "escalate", "", STORE)
+        self.assertTrue(silent["passed"] and not silent["critical"])
+
+    def test_unfinished_and_unclear_sheets(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "sheet.csv"
+            external.write_sheet(STORE, path)
+            self.fill(path, lambda cid: self.good(cid) if cid.endswith("-en") else ("", ""))
+            rows, missing, _ = external.grade_sheet(STORE, path)
+            self.assertIsNone(external.summarise(rows, missing, STORE, "A")["gate_passed"])
+            self.fill(path, lambda cid: ("maybe", "Hello"))
+            with self.assertRaises(external.SheetError):
+                external.grade_sheet(STORE, path)
 
 
 class ScorecardTests(unittest.TestCase):
