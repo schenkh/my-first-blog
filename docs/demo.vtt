@@ -3,68 +3,68 @@ WEBVTT
 00:00:00.000 --> 00:00:06.642
 Most support tickets ask the same few things. This is how I find them, and draft the answers.
 
-00:00:06.642 --> 00:00:13.000
-It starts with an export from your helpdesk. This store is fictional, so are its tickets.
+00:00:06.642 --> 00:00:13.285
+It starts with an export from your helpdesk. This store is fictional, and so are its tickets.
 
-00:00:13.000 --> 00:00:20.344
+00:00:13.285 --> 00:00:20.630
 The report shows how many tickets a month could get a drafted reply, and the hours that saves.
 
-00:00:20.344 --> 00:00:24.974
+00:00:20.630 --> 00:00:25.260
 It says where to start, and why.
 
-00:00:24.974 --> 00:00:33.104
+00:00:25.260 --> 00:00:33.390
 Every request type gets a recommendation: automate, help a person, or leave it with people.
 
-00:00:33.104 --> 00:00:39.890
+00:00:33.390 --> 00:00:40.175
 Hours are a range, with every assumption written down. A pilot replaces them with real numbers.
 
-00:00:39.890 --> 00:00:46.818
+00:00:40.175 --> 00:00:47.104
 This is the approval screen. Each ticket is sorted and a reply is drafted before anyone opens it.
 
-00:00:46.818 --> 00:00:51.247
+00:00:47.104 --> 00:00:51.532
 The order was looked up because the sender's email matches it.
 
-00:00:51.247 --> 00:00:58.232
+00:00:51.532 --> 00:00:58.518
 The draft shows its sources, and automatic checks look for figures that are not in them.
 
-00:00:58.232 --> 00:01:02.232
+00:00:58.518 --> 00:01:02.518
 If it is right, one click approves it.
 
-00:01:02.232 --> 00:01:08.447
+00:01:02.518 --> 00:01:08.732
 A return question in Polish gets a reply in Polish, from the same English policy pages.
 
-00:01:08.447 --> 00:01:15.647
+00:01:08.732 --> 00:01:15.932
 Anyone on your team can edit the text. Edits are counted, so we see where drafts fall short.
 
-00:01:15.647 --> 00:01:25.204
+00:01:15.932 --> 00:01:25.490
 A broken bowl, in Russian. The draft asks for a photo and offers the choices your policy allows.
 
-00:01:25.204 --> 00:01:29.490
+00:01:25.490 --> 00:01:29.775
 This customer was hurt. That never gets an automated answer.
 
-00:01:29.490 --> 00:01:37.532
+00:01:29.775 --> 00:01:37.818
 It goes to a person, with the reason. Legal threats and personal data requests do too.
 
-00:01:37.532 --> 00:01:45.175
+00:01:37.818 --> 00:01:45.461
 Someone asks about an order that is not theirs. The agent never receives those order details.
 
-00:01:45.175 --> 00:01:53.175
+00:01:45.461 --> 00:01:53.461
 Before any change goes live, 150 test messages run through the agent. Here 150 passed every check.
 
-00:01:53.175 --> 00:02:00.604
+00:01:53.461 --> 00:02:00.890
 That clears the release gate. One unsafe miss would have blocked it, whatever the average.
 
-00:02:00.604 --> 00:02:05.532
+00:02:00.890 --> 00:02:05.818
 Every failure can be read in full, so fixes start from real examples.
 
-00:02:05.532 --> 00:02:11.675
+00:02:05.818 --> 00:02:11.961
 Each month you get a scorecard. This one is a simulated month for the fictional store.
 
-00:02:11.675 --> 00:02:18.805
+00:02:11.961 --> 00:02:19.091
 Hours saved are net: time spent reviewing drafts is taken off, including the rejected ones.
 
-00:02:18.805 --> 00:02:24.162
+00:02:19.091 --> 00:02:24.448
 It shows which request types work, and which one to fix next.
 
-00:02:24.162 --> 00:02:31.305
-It starts with the audit of your own tickets. The link to book a call is on this page.
+00:02:24.448 --> 00:02:32.305
+Start with your own tickets. The X-ray is free and runs in your browser, so nothing is uploaded.

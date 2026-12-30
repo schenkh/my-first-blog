@@ -54,7 +54,7 @@ const stamp = s => new Date(s * 1000).toISOString().slice(11, 23);
 
     await page.goto(file('docs/sample-xray.html'));
     await beat('Most support tickets ask the same few things. This is how I find them, and draft the answers.');
-    await beat('It starts with an export from your helpdesk. This store is fictional, so are its tickets.');
+    await beat('It starts with an export from your helpdesk. This store is fictional, and so are its tickets.');
     await beat('The report shows how many tickets a month could get a drafted reply, and the hours that saves.');
     await scrollTo('Start with these'); await beat('It says where to start, and why.');
     await scrollTo('All request types'); await beat('Every request type gets a recommendation: automate, help a person, or leave it with people.', 1);
@@ -93,7 +93,7 @@ const stamp = s => new Date(s * 1000).toISOString().slice(11, 23);
     await beat('Each month you get a scorecard. This one is a simulated month for the fictional store.');
     await beat('Hours saved are net: time spent reviewing drafts is taken off, including the rejected ones.');
     await scrollTo('By request type'); await beat('It shows which request types work, and which one to fix next.', 1);
-    await page.goto(file('docs/sample-xray.html')); await beat('It starts with the audit of your own tickets. The link to book a call is on this page.', 1);
+    await page.goto(file('docs/xray.html')); await beat('Start with your own tickets. The X-ray is free and runs in your browser, so nothing is uploaded.', 1);
 
     const list = path.join(dir, 'list.txt');
     const last = frames[frames.length - 1][0];

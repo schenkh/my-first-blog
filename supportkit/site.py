@@ -8,7 +8,7 @@ import json
 import sys
 from html import escape
 
-from . import ROOT
+from . import ROOT, free_xray
 
 CSS = """
 :root{--ink:#14211b;--soft:#4f5d56;--line:#d5ddd8;--deep:#123b2a;--tint:#eaf1ed;--go:#f2c14b}
@@ -49,9 +49,14 @@ def missing(site, evals, demo):
     return out
 
 
+def booking(site):
+    url = site["booking_url"]
+    return f'<a class="btn" href="{escape(url)}">Book a 20-minute call</a>' if url.startswith("https://") else '<span class="btn">Book a 20-minute call</span>'
+
+
 def build(site, xray, evals, demo, todo):
     e = escape
-    book = f'<a class="btn" href="{e(site["booking_url"])}">Book a 20-minute call</a>' if site["booking_url"].startswith("https://") else '<span class="btn">Book a 20-minute call</span>'
+    book = booking(site)
     banner = f'<div class="draft"><div class="w"><strong>Draft, not ready to publish</strong><ul>{"".join(f"<li>{e(t)}</li>" for t in todo)}</ul></div></div>' if todo else ""
     scored = ""
     if evals and evals["engine"] != "rules" and evals["gate_passed"] is not None:
@@ -65,23 +70,23 @@ def build(site, xray, evals, demo, todo):
 <style>{CSS}</style></head><body>{banner}
 <header class="top"><div class="w"><div class="who">{e(site['name'])}</div>
 <h1>Your store answers the same tickets every day</h1>
-<p>I find out which ones can be automated, then set up an agent that drafts the replies in English, Polish and Russian. Your team approves each one before it goes out.</p>
-{book}<a class="also" href="sample-xray.html">See a sample audit report</a>
+<p>Find out which ones could be drafted for you, and how many hours that might save. The X-ray is free and runs in your browser, so your tickets never leave your computer.</p>
+<a class="btn" href="xray.html">Run the free ticket X-ray</a><a class="also" href="sample-xray.html">See a sample report</a>
 <img class="shot" src="approval.png" width="1440" height="720" alt="Approval screen: a customer message on the left, the drafted reply with its checks and sources on the right"></div></header>
 <main class="w">
-<section id="price"><h2>Three steps, each priced up front</h2><p>Stop after any of them. The audit report is useful even if you never automate anything.</p>
-<div class="offer"><h3>Ticket audit</h3><ul><li>Your helpdesk export sorted by what customers ask for</li><li>Which types to automate, which to leave with people, and why</li><li>Hours saved a month, with every assumption shown</li></ul><div class="price">{e(site['audit_price'])}</div></div>
-<div class="offer"><h3>Pilot</h3><ul><li>An agent that sorts tickets and drafts replies from your own policies</li><li>Your team approves, edits or rejects every draft</li><li>A test set built from your own tickets, run before every change</li></ul><div class="price">{e(site['pilot_price'])}</div></div>
+<section id="price"><h2>Start free, stop whenever you like</h2><p>You see your own numbers before you pay for anything or share any data.</p>
+<div class="offer"><h3><a href="xray.html">Ticket X-ray</a></h3><ul><li>Your tickets sorted by what customers ask for</li><li>Which types to automate and which to leave with people</li><li>Estimated hours saved a month, with every assumption shown</li></ul><div class="price">Free</div></div>
+<div class="offer"><h3>Pilot</h3><ul><li>An agent that sorts tickets and drafts replies in English, Polish and Russian, from your own policies</li><li>Your team approves, edits or rejects every draft</li><li>A test set built from your own tickets, run before every change</li></ul><div class="price">{e(site['pilot_price'])}</div></div>
 <div class="offer"><h3>Monthly care</h3><ul><li>A scorecard: volume, accuracy, tickets passed to people, hours saved</li><li>Fixes for the request types that get rejected most</li><li>Policy and product updates, retested before they go live</li></ul><div class="price">{e(site['retainer_price'])}</div></div>
 </section>
-<section class="two"><div><h2>What the audit tells you</h2><p>This sample comes from a fictional store with generated tickets, so you can judge the report before sharing any data.</p><p><a href="sample-xray.html">Read the sample report</a> or <a href="sample-xray.pdf">download the PDF</a>.</p></div>
+<section class="two"><div><h2>What the X-ray tells you</h2><p>This sample comes from a fictional store with generated tickets, so you can see the report before you export anything.</p><p><a href="sample-xray.html">Read the sample report</a> or <a href="sample-xray.pdf">download the PDF</a>.</p></div>
 <div class="sample"><div><b>{xray['per_month']:,.0f}</b>tickets a month</div><div><b>{xray['automate_share']:.0%}</b>are types a draft can answer</div><div style="margin:0"><b>{xray['hours_low']:.0f}–{xray['hours_high']:.0f}</b>hours saved a month, estimated</div></div></section>
 {video}
 <section class="two"><div><h2>Tested before it touches a customer</h2><p>Every change to the agent has to pass the same test set first. If a legal, safety or privacy message is not handed to a person, the change does not ship, whatever the average score.</p>{scored}</div>
 <dl><dt>{evals["cases"] if evals else 150} test messages</dt><dd>{evals["scenarios"] if evals else 50} situations, each in English, Polish and Russian. Yours are added during the pilot.</dd><dt>Six checks on each reply</dt><dd>Request type, when to escalate, language, required facts, sources, and nothing private or forbidden.</dd><dt>Nothing is sent on its own</dt><dd>The agent drafts. A person decides.</dd></dl></section>
-<section><h2>Who this suits</h2><p>Shopify stores with about 2,500 support tickets a month or more. With fewer, the monthly care usually costs more than the time it saves, and the audit will say so.</p></section>
+<section><h2>Who this suits</h2><p>Shopify stores with about 2,500 support tickets a month or more. With fewer, the monthly care usually costs more than the time it saves, and I will tell you so.</p></section>
 </main>
-<div class="end"><div class="w"><h2>Start with the audit</h2><p>On the call we look at your ticket volume and what your helpdesk can export. You will know whether the audit is worth it for you.</p>{book}</div></div>
+<div class="end"><div class="w"><h2>Start with your own numbers</h2><p>Run the X-ray first. If the hours look worth having, book a call and we will go through the report together.</p><a class="btn" href="xray.html">Run the free ticket X-ray</a><p style="margin:26px 0 0">Already have your report?</p><p>{book}</p></div></div>
 </body></html>
 """
 
@@ -100,7 +105,8 @@ def main():
         sys.exit("not ready to publish:\n- " + "\n- ".join(todo))
     docs.mkdir(exist_ok=True)
     (docs / "index.html").write_text(build(site, xray, evals, demo, todo), encoding="utf-8")
-    print(f"wrote docs/index.html ({'draft' if todo else 'ready'})" + "".join(f"\n- {t}" for t in todo))
+    (docs / "xray.html").write_text(free_xray.build(site, {**xray, "hourly_cost": None}, CSS, booking(site)), encoding="utf-8")
+    print(f"wrote docs/index.html and docs/xray.html ({'draft' if todo else 'ready'})" + "".join(f"\n- {t}" for t in todo))
 
 
 if __name__ == "__main__":

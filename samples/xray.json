@@ -306,6 +306,7 @@
  "skipped": {
   "spam, merged or deleted": 147
  },
+ "with_message": 1.0,
  "check": {
   "n": 300,
   "correct": 250
@@ -324,7 +325,7 @@
    116
   ],
   [
-   "question",
+   "about",
    114
   ],
   [
@@ -332,7 +333,7 @@
    114
   ],
   [
-   "about",
+   "question",
    114
   ],
   [

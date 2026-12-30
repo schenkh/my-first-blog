@@ -232,7 +232,7 @@ def render(r, store, synthetic=False):
     if not all(x["minutes_measured"] for x in r["rows"]):
         body.append(f'<p class="soft">* Assumed {a["handle_minutes"]:g} minutes: the export has too few handle times for this type.</p>')
     body.append("<h2>What customers write</h2>")
-    body.append(table([("Request type", 0), ("Example subjects, with personal details removed", 0)],
+    body.append(table([("Request type", 0), ("Example subjects, with email addresses and long numbers removed", 0)],
                       [[e(x["name"]), "<br>".join(e(s) for s in x["examples"])] for x in r["rows"][:8]]))
     body.append("<h2>How the hours are estimated</h2><p>Tickets a month × share with a usable draft × (handling time − review time). A person still approves every reply.</p>")
     share_txt = lambda k: f"{a['usable_share'][k][0]:.0%}–{a['usable_share'][k][1]:.0%}"

@@ -1,5 +1,9 @@
+import csv
+import io
 import json
 import re
+import shutil
+import subprocess
 import tempfile
 import threading
 import unittest
@@ -10,11 +14,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
 
-from supportkit import log, scorecard, web, xray
+from supportkit import free_xray, log, scorecard, web, xray
 from supportkit.agent import check_draft, handle, lookup_order
 from supportkit.engines import ClaudeCodeEngine, ClaudeEngine, EngineError, RulesEngine
 from supportkit.evals.grade import grade, wilson
 from supportkit.store import Store, StoreError, create
+from supportkit.synth import generate
 from supportkit.taxonomy import TYPES
 
 try:
@@ -149,6 +154,45 @@ PHRASES = ["harrowmint.example/track", "harrowmint.example/returns", "harrowmint
            "photo", "packed", "PayPal", "BLIK", "7", "tax ID", "3", "cannot", "40", "hand", "220", "60", "notify", "24", "return", "not"]
 FILLER = {"en": "Thank you for your message, here is the answer to your question for you.", "pl": "Dziękujemy za wiadomość, odpowiedź na pytanie jest już dla Państwa gotowa.",
           "ru": "Спасибо за ваше сообщение, вот подробный ответ на ваш вопрос для вас, пожалуйста, прочитайте его внимательно."}
+
+
+@unittest.skipUnless(shutil.which("node"), "needs Node")
+class BrowserXrayTests(unittest.TestCase):
+    """The browser version must give the same answer as the Python one."""
+
+    def compare(self, *texts, since=None):
+        core = xray.Path(xray.__file__).parent / "browser" / "core.js"
+        script = f"""const X = require({json.dumps(str(core))})(JSON.parse(process.argv[1])), fs = require('fs');
+            X.read(process.argv.slice(3).map(p => ({{name: p, text: fs.readFileSync(p, 'utf8')}}))).then(d => console.log(JSON.stringify(X.analyse(d, {{since: process.argv[2]}}))))"""
+        with tempfile.TemporaryDirectory() as d:
+            paths = [Path(d) / f"{i}.txt" for i in range(len(texts))]
+            for path, text in zip(paths, texts):
+                path.write_text(text, encoding="utf-8")
+            run = subprocess.run(["node", "-e", script, json.dumps(free_xray.config()), since or "", *map(str, paths)], capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(run.returncode, 0, run.stderr)
+            tickets, skipped = xray.load(paths, since=datetime.fromisoformat(since).date() if since else None)
+        want, got = json.loads(json.dumps(xray.analyse(tickets, skipped))), json.loads(run.stdout)
+        self.assertEqual(len(want["rows"]), len(got["rows"]))
+        for a, b in [(want, got), *zip(want["rows"], got["rows"])]:
+            for key in b.keys() - {"rows", "assumptions"}:
+                (self.assertAlmostEqual if isinstance(b[key], float) else self.assertEqual)(a[key], b[key], msg=key)
+        return got
+
+    def test_same_as_python_on_a_generated_store(self):
+        out = io.StringIO()
+        rows = csv.writer(out)
+        rows.writerow(["Ticket ID", "Created at", "Subject", "Message", "Status", "Handle time (min)"])
+        for i, t in enumerate(generate(datetime(2026, 9, 1), 61, 1500, 5)):
+            rows.writerow([t["id"], t["created"], t["subject"], t["body"], ["closed", "spam"][i % 40 == 0], ["", "4,5", "0:06:30", "7"][i % 4]])
+        self.assertGreater(self.compare(out.getvalue())["tickets"], 2000)
+
+    def test_same_as_python_on_awkward_files(self):
+        self.compare("Ticket ID;Creation date;Subject;Message text;Ticket handle time\r\n1;2026-10-02 10:00:00 +0200;\"Zwrot; \"\"pilne\"\"\";\"line\nline\";300\r\n"
+                     "1;2026-10-02;again;;5\r\n2;2026-10-05T10:00:00Z;Мой суд и брак, a.b@shop.co.uk HM-10412;;\r\n3;nonsense;Hi;;\r\n4;2026-11-05;;;\r\n5;2026-11-05;<b>NIP</b> судьба Courtney 😀;+48 600 700 800;\r\n",
+                     "id,created at,subject\n2,2026-10-05,dup\n9,2026-10-09,Gdzie jest moja paczka?\n")
+        ticket = lambda i, day, **kw: json.dumps({"ticket": {"id": i, "created_at": day + "T10:00:00Z", "subject": "Hi", "description": "Refund?", "status": "solved", **kw}})
+        got = self.compare("\n".join([ticket(1, "2026-03-01"), ticket(2, "2026-10-01"), ticket(3, "2026-10-31", status="deleted")]), since="2026-10-01")
+        self.assertEqual(got["tickets"], 1)
 
 
 class StoreTests(unittest.TestCase):

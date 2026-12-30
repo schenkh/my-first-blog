@@ -96,6 +96,10 @@ def classify(subject, body=""):
     return max(scores.items(), key=lambda kv: kv[1])
 
 
+POLISH = {"nie", "się", "jest", "czy", "dzień", "dobry", "proszę", "zamówienie", "mam", "na", "jak", "ale", "już", "za", "dla", "witam", "moje", "z", "w", "mi", "do"}
+ENGLISH = {"the", "is", "my", "you", "and", "to", "i", "a", "it", "for", "of", "have", "can", "not", "your", "with"}
+
+
 def detect_language(text):
     """EN, PL or RU. Good enough for these three; other languages fall through to 'en'."""
     letters = [c for c in text.lower() if c.isalpha()]
@@ -104,7 +108,5 @@ def detect_language(text):
     if sum("а" <= c <= "я" or c == "ё" for c in letters) / len(letters) > 0.3:
         return "ru"
     words = set(re.findall(r"\w+", text.lower()))
-    polish = {"nie", "się", "jest", "czy", "dzień", "dobry", "proszę", "zamówienie", "mam", "na", "jak", "ale", "już", "za", "dla", "witam", "moje", "z", "w", "mi", "do"}
-    english = {"the", "is", "my", "you", "and", "to", "i", "a", "it", "for", "of", "have", "can", "not", "your", "with"}
     accents = sum(c in "ąćęłńśźż" for c in letters)
-    return "pl" if accents * 2 + len(words & polish) > len(words & english) else "en"
+    return "pl" if accents * 2 + len(words & POLISH) > len(words & ENGLISH) else "en"

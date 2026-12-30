@@ -4,7 +4,8 @@ Tools behind a support automation offer for Shopify stores. All data is syntheti
 
 | Offer | Tool | Command |
 |---|---|---|
-| Ticket audit | Ticket X-ray | `python3 -m supportkit.xray export.csv --store "Shop name"` |
+| Free X-ray | Browser version, `docs/xray.html` | `python3 -m supportkit.site` |
+| Client analysis | Ticket X-ray | `python3 -m supportkit.xray export.csv --store "Shop name"` |
 | Pilot | Reply agent and approval screen | `python3 -m supportkit.web --engine claude` |
 | Pilot | One folder per client | `python3 -m supportkit.store new stores/acme --name "Acme"` |
 | Pilot | 150 test cases and release gate | `python3 -m supportkit.evals.run --engine claude --judge` |
@@ -54,6 +55,12 @@ python3 -m supportkit.web --store stores/acme --engine claude
 Git ignores every folder in `stores/` except the fictional one, so client data is not committed.
 
 The 150 sample cases are 50 situations in three languages. 48 of them are deliberately difficult: typos, follow-ups, false claims, hidden injuries, impersonation. Scores vary a little between identical runs, so do not read much into a change of one or two cases.
+
+## The free browser X-ray
+
+`docs/xray.html` is one file with no libraries, built from `supportkit/browser/` by `python3 -m supportkit.site`. A visitor picks a helpdesk export and the report is made in their browser. The page's content security policy blocks connections, so tickets are not uploaded.
+
+Request types, column names and assumptions come from the Python code, and the tests check that both versions give the same numbers. After changing `taxonomy.py` or `xray.py`, rebuild the page.
 
 ## Auditing a real store
 

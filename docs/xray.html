@@ -1,0 +1,349 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3rJnQCKyTs3Wz+G/79aDB+Azv/nUY8zkB0u77gyy/lE='; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Free ticket X-ray | Victor Shchenkh</title><meta name="description" content="See which support tickets your store could automate. Runs in your browser; your tickets are never uploaded.">
+<style>
+:root{--ink:#14211b;--soft:#4f5d56;--line:#d5ddd8;--deep:#123b2a;--tint:#eaf1ed;--go:#f2c14b}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:#fff;font:18px/1.55 "Segoe UI","Helvetica Neue",Arial,sans-serif}
+.w{max-width:1120px;margin:0 auto;padding:0 28px}a{color:var(--deep)}a:focus-visible{outline:3px solid #2a78d6;outline-offset:3px}
+.draft{background:#fff3cd;color:#4a3500;padding:12px 0;font-size:16px}.draft ul{margin:4px 0 0;padding-left:20px}
+.top{background:var(--deep);color:#fff}.top .w{padding-top:28px;padding-bottom:0}.who{font-weight:600}
+h1{font-size:clamp(34px,5vw,58px);line-height:1.06;letter-spacing:-.025em;margin:64px 0 20px;max-width:17ch;text-wrap:balance}
+.top p{font-size:20px;max-width:56ch;color:#dbe8e1;margin:0 0 28px}
+.btn{display:inline-block;background:var(--go);color:#241a00;font-weight:600;padding:13px 24px;border-radius:6px;text-decoration:none}.btn:hover{background:#ffd268}
+.top .also{color:#fff;margin-left:22px}.shot{display:block;width:100%;height:auto;margin-top:56px;border-radius:8px 8px 0 0}
+h2{font-size:clamp(26px,3vw,36px);line-height:1.15;letter-spacing:-.015em;margin:0 0 14px;max-width:24ch;text-wrap:balance}section{padding:80px 0 0}
+section p{max-width:64ch;margin:0 0 14px}.soft{color:var(--soft)}
+.offer{display:grid;grid-template-columns:200px minmax(0,1fr) 190px;gap:12px 36px;padding:28px 0;border-top:1px solid var(--line)}.offer:last-of-type{border-bottom:1px solid var(--line)}
+.offer h3{font-size:22px;margin:0;line-height:1.25}.offer ul{margin:0;padding-left:20px}.offer li{margin-bottom:5px}.price{font-size:22px;font-weight:600;text-align:right}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 64px;align-items:start}
+dl{margin:0}dt{font-weight:600}dd{margin:0 0 14px;color:var(--soft)}
+.sample{background:var(--tint);border-radius:8px;padding:26px 30px}.sample b{display:block;font-size:38px;line-height:1.1}.sample div{margin-bottom:18px}
+video{width:100%;border-radius:8px;background:#000;margin-top:12px}.end{background:var(--tint);margin-top:88px;padding:64px 0}.end p{max-width:58ch}
+@media(max-width:760px){.offer,.two{grid-template-columns:1fr}.price{text-align:left}h1{margin-top:44px}section{padding-top:60px}.top .also{display:block;margin:18px 0 0}}
+
+.top .w{padding-bottom:56px}.top h1{margin:36px 0 16px}.top p{margin-bottom:24px}.who a{color:#fff;text-decoration:none}
+.drop{background:#fff;color:var(--ink);border-radius:8px;padding:30px;border:3px dashed #8fb5a1;max-width:760px}.drop.over{border-color:var(--go);background:#fffaf0}
+.drop p{color:var(--soft);font-size:16px;margin:12px 0 0}.drop label.btn{cursor:pointer}.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop input:focus-visible+label{outline:3px solid #2a78d6;outline-offset:3px}button{font:inherit;cursor:pointer}
+.plain{background:none;border:0;padding:13px 0;margin-left:20px;color:var(--deep);text-decoration:underline}.btn{border:0}
+#status{min-height:1.5em;margin:18px 0 0}#status.bad{color:#b3261e}[hidden]{display:none!important}
+.panel{background:var(--tint);border-radius:8px;padding:22px 26px;margin-top:28px}.panel h2{font-size:21px}.fields{display:flex;flex-wrap:wrap;gap:16px 24px}
+.fields label{font-size:15px;color:var(--soft)}.fields input,.fields select{display:block;font:16px/1.3 inherit;font-family:inherit;padding:9px 10px;margin-top:4px;border:1px solid #9aa8a0;border-radius:5px;background:#fff;color:var(--ink);max-width:230px}
+#hint{font-weight:600}#report{margin-top:44px}.next{margin-top:36px}.next .plain{margin-left:20px}details{border-top:1px solid var(--line);padding:14px 0}details:last-of-type{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:600}details p{margin:10px 0 0}
+section ol{padding-left:22px;max-width:64ch}section li{margin-bottom:8px}
+@media(max-width:760px){.drop{padding:22px}.plain,.next .plain{margin-left:0;display:block}}
+</style><style id="report-css">
+.report{--ink:#14211b;--soft:#4f5d56;--line:#d5ddd8;color:var(--ink);font:16px/1.5 "Segoe UI","Helvetica Neue",Arial,sans-serif;max-width:1000px}
+main.report{margin:0 auto;padding:40px 24px}.report h2{font-size:30px;line-height:1.15;margin:0 0 8px;outline:0}.report h3{font-size:20px;margin:36px 0 10px}
+.report p{max-width:68ch;margin:0 0 12px;font-size:16px}.soft{color:var(--soft)}.bad{color:#b3261e;font-weight:600}
+.figs{display:flex;flex-wrap:wrap;gap:16px 44px;margin:24px 0}.figs b{display:block;font-size:34px;line-height:1.15}.figs span{color:var(--soft);font-size:15px}
+.scroll{overflow-x:auto;margin-bottom:16px}table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;color:var(--soft);font-size:13.5px;white-space:nowrap}
+th,td{padding:8px 20px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.track{display:block;width:120px;height:12px;margin-top:5px}.fill{display:block;height:12px;background:#2a78d6;border-radius:0 4px 4px 0;min-width:2px}
+@media(max-width:600px){.report .bar{display:none}th,td{padding-right:12px}}
+@media print{.scroll{overflow:visible}tr{break-inside:avoid}}
+</style></head><body>
+<header class="top"><div class="w"><div class="who"><a href="index.html">Victor Shchenkh</a></div>
+<h1>See what your support tickets are made of</h1>
+<p>Choose your helpdesk export. You get your most common request types, which ones could be drafted for you, and the hours that might save. It is free, and your tickets stay on your computer.</p>
+<noscript><p>This tool needs JavaScript, because it runs in your browser instead of on a server.</p></noscript>
+<div class="drop" id="drop" hidden><input type="file" id="file" multiple accept=".csv,.json,.ndjson,.txt,.tsv"><label class="btn" for="file">Choose your export</label><button class="plain" id="sample" type="button">See a sample first</button>
+<p>CSV from Gorgias, Freshdesk or Zendesk, or JSON from Zendesk. You can also drop files here. Three months is ideal.</p><div id="status" role="status"></div></div></div></header>
+<main class="w">
+<div class="panel" id="columns" hidden><h2>Which columns should I use?</h2><div class="fields"><label>Date created<select id="col-created"></select></label><label>Subject<select id="col-subject"></select></label><label>First message<select id="col-body"></select></label></div><p style="margin:18px 0 0"><button class="btn" id="use-columns" type="button">Use these columns</button></p></div>
+<div class="panel" id="adjust" hidden><h2>Make it match your store</h2><p id="hint" hidden></p><div class="fields">
+<label id="order-row" hidden>Dates are written<select id="order"><option value="month">month first (12/30/2026)</option><option value="day">day first (30/12/2026)</option></select></label>
+<label id="unit-row" hidden>Handling times are in<select id="unit"><option value="">not sure, ignore them</option><option value="seconds">seconds</option><option value="minutes">minutes</option></select></label>
+<label>First day<input type="date" id="since"></label><label>Last day<input type="date" id="until"></label>
+<label>Minutes per ticket, if not in the file<input type="number" id="handle" min="1" max="120" step="0.5" placeholder="6"></label>
+<label>Cost of a support hour, in $<input type="number" id="cost" min="1" max="500" step="1" placeholder="Optional"></label></div></div>
+<div id="out" hidden><div class="report" id="report"></div>
+<div class="next" id="next"><h2>Want a second opinion?</h2><p>Book a free call and share your screen, or save the report and send it to me. Check the examples for names first. I will tell you if a pilot is not worth it.</p><span class="btn">Book a 20-minute call</span></div>
+<p style="margin-top:20px"><button class="plain" style="margin-left:0" id="save" type="button">Save the report</button></p></div>
+<section><h2>Check that nothing is sent</h2><p>You should not have to take my word for it.</p>
+<ol><li>Open this page, then turn off your internet connection. The tool still works.</li><li>Or press F12, open the Network tab and choose your file. No request appears.</li><li>The page tells your browser to block any connection it might try to make in the background. Look for "Content-Security-Policy" at the top of <a href="https://github.com/schenkh/my-first-blog/blob/master/docs/xray.html">its public code</a>.</li></ol></section>
+<section><h2>How to get your export</h2>
+<details><summary>Gorgias</summary><p>Go to Analytics, click a metric to open its tickets, then Export and "Export with message content". Each export covers up to 30 days, so make one per month and choose them together. The account owner, an admin or a lead can do this.</p></details>
+<details><summary>Zendesk</summary><p>In Admin Center, go to Account, Tools, Reports and run a JSON export of tickets. Unzip it first. The account owner has to ask Zendesk Support to turn exports on, and Team plans do not have them. A CSV export also works, but has subjects only, so the sorting is less certain.</p></details>
+<details><summary>Freshdesk</summary><p>In Tickets, filter to the period, click Export and choose CSV. Open "Show multiline text fields" and tick Description. An admin or supervisor can do this.</p></details>
+<details><summary>Another helpdesk</summary><p>Any CSV with a creation date and a subject or message column works. If the names are unusual, the tool asks you which is which.</p></details></section>
+<section><h2>What it cannot tell you</h2><p>It sorts tickets by looking for words, in English, Polish and Russian, so it makes mistakes. The hours are an estimate built on assumptions shown in the report. Treat the result as a reason to look closer, not as proof.</p></section>
+</main><div class="end"><div class="w"><p style="margin:0"><a href="index.html">What happens after the X-ray</a></p></div></div>
+<script type="application/json" id="config">{"types": [{"key": "order_status", "name": "Where is my order", "fit": "automate", "why": "Order lookup plus tracking policy", "patterns": ["where is my (order|parcel|package)", "track", "not arrived", "hasn.t arrived", "still waiting", "parcel", "when will .{0,20}(arrive|come)", "gdzie jest", "paczk", "przesyłk", "nie dotar", "śledzen", "status zam", "где (мой|моя|посылка|заказ)", "посылк", "трек", "отслед", "не пришл", "не пришёл", "не пришел", "статус заказ"]}, {"key": "shipping_info", "name": "Delivery cost and countries", "fit": "automate", "why": "Answer is fixed policy", "patterns": ["do you (ship|deliver)", "shipping (cost|to|time)", "delivery (cost|time)", "how much is (shipping|delivery)", "koszt (dostawy|wysyłki)", "wysyłacie", "dostarczacie", "ile (kosztuje|trwa) (dostawa|wysyłka)", "wysyłk", "доставляете", "стоимость доставки", "сколько (стоит|идёт|идет|длится) доставка", "доставк"]}, {"key": "return_request", "name": "Return an item", "fit": "automate", "why": "Return terms and link are fixed policy", "patterns": ["return", "send (it|them) back", "exchange", "zwrot", "zwróci", "odesła", "wymian", "wymieni", "вернуть", "возврат", "обмен"]}, {"key": "refund_status", "name": "Where is my refund", "fit": "automate", "why": "Refund timing is policy; status is a lookup", "patterns": ["refund", "money back", "zwrot (pieni|środk)", "pieniądze", "zwrotu pieni", "возврат(а)? (денег|средств)", "деньги", "вернули деньг"]}, {"key": "damaged_item", "name": "Damaged, wrong or missing item", "fit": "assist", "why": "Someone has to look at the photo", "patterns": ["broken", "damaged", "cracked", "shattered", "wrong (item|product|colou?r|size)", "missing", "chipped", "uszkodz", "pęknię", "rozbi", "stłucz", "zbit", "zły (produkt|kolor)", "brakuje", "nie ten", "разби", "повреж", "трещин", "не тот", "не хватает", "сломан", "скол"]}, {"key": "order_change", "name": "Change or cancel an order", "fit": "assist", "why": "Someone has to make the change in the shop", "patterns": ["cancel", "change (the |my )?(address|order|delivery)", "wrong address", "anulowa", "zmieni(ć|c) (adres|zam)", "zmian(a|ę) adres", "zły adres", "отмен", "изменить (адрес|заказ)", "поменять адрес", "неправильный адрес", "сменить адрес"]}, {"key": "payment_issue", "name": "Payment problem", "fit": "assist", "why": "Someone may need to check the payment provider", "patterns": ["payment", "charged", "card (was )?(declined|rejected)", "paid twice", "pay (with|by)", "płatnoś", "zapłac", "obciąż", "blik", "pobra(no|ło)", "оплат", "платёж", "платеж", "списал", "карт(а|у|ой)"]}, {"key": "invoice_request", "name": "VAT invoice", "fit": "automate", "why": "Collect the details, issue in one step", "patterns": ["invoice", "vat", "faktur", "\\bnip\\b", "счёт-фактур", "счет-фактур", "фактур", "инвойс"]}, {"key": "discount_code", "name": "Discount code", "fit": "automate", "why": "Answer is fixed policy", "patterns": ["discount", "promo", "coupon", "voucher", "welcome10", "rabat", "kod(u|em)? (rabat|promo)", "kupon", "скидк", "промокод", "купон"]}, {"key": "product_question", "name": "Product care and use", "fit": "automate", "why": "Answered from product pages", "patterns": ["dishwasher", "induction", "microwave", "oven", "wash", "material", "dimensions", "how (big|heavy)", "zmywar", "indukc", "mikrofal", "piekarnik", "pra(ć|nie)", "wymiar", "materiał", "посудомо", "индукц", "микроволн", "духовк", "стира", "размер", "материал"]}, {"key": "account_access", "name": "Login and password", "fit": "automate", "why": "Reset steps are fixed", "patterns": ["password", "log ?in", "sign in", "reset", "hasł", "zalogowa", "logowan", "konta", "парол", "войти", "вход", "логин"]}, {"key": "stock_availability", "name": "Back in stock", "fit": "automate", "why": "Answer is fixed policy", "patterns": ["in stock", "out of stock", "restock", "available again", "back in", "dostępn", "na stanie", "magazynie", "znowu będzie", "в наличии", "наличи", "появится", "поступлени"]}, {"key": "warranty_claim", "name": "Warranty claim", "fit": "assist", "why": "Someone has to judge the defect", "patterns": ["warranty", "defect", "after .{0,12}months", "gwaranc", "reklamac", "wada", "wady", "po .{0,14}miesiąc", "гаранти", "дефект", "рекламаци", "брак\\b", "через .{0,14}месяц"]}, {"key": "privacy_request", "name": "Personal data request", "fit": "human", "why": "Legal deadline and identity check", "patterns": ["gdpr", "delete (all )?my (data|account|personal)", "personal data", "rodo", "usuni(ę|e)ci", "dan(e|ych) osobow", "usun(ąć|ięcie) .{0,10}(konto|dane)", "персональн", "удалить .{0,20}(данные|аккаунт)", "удалите .{0,20}(данные|аккаунт)"]}, {"key": "serious_complaint", "name": "Legal, safety or chargeback", "fit": "human", "why": "Money, health or legal risk", "patterns": ["lawyer", "legal action", "court", "chargeback", "injur", "burn(ed|t) (my|her|his)", "hospital", "consumer (rights|protection)", "cut (my|her|his)", "allerg", "prawnik", "adwokat", "sąd", "uokik", "rzecznik", "poparz", "skalecz", "szpital", "chargeback", "юрист", "адвокат", "\\bсуд\\b", "в суд", "порез", "ожог", "обжёг", "обжег", "больниц", "чарджбэк"]}, {"key": "other", "name": "Other", "fit": "human", "why": "Not a recognised request type", "patterns": []}], "priority": ["serious_complaint", "privacy_request"], "polish": ["ale", "czy", "dla", "do", "dobry", "dzień", "jak", "jest", "już", "mam", "mi", "moje", "na", "nie", "proszę", "się", "w", "witam", "z", "za", "zamówienie"], "english": ["a", "and", "can", "for", "have", "i", "is", "it", "my", "not", "of", "the", "to", "with", "you", "your"], "aliases": {"id": ["ticket id", "id", "ticket number", "conversation id"], "created": ["created at", "created", "created date", "created time", "creation date", "creation time", "ticket created - date"], "subject": ["subject", "ticket subject", "title"], "body": ["message text", "message", "description", "body", "first message", "initial message", "ticket description"], "status": ["status", "ticket status"], "channel": ["channel", "source", "via", "ticket channel", "initial channel"], "minutes": ["ticket handle time", "handle time (min)", "handle time", "handle time (s)", "time spent", "agent work time (min)", "agent work time (s)"]}, "skip_status": ["deleted", "merged", "spam", "trashed"], "assumptions": {"handle_minutes": 6.0, "review_minutes": {"automate": 1.0, "assist": 2.0}, "usable_share": {"automate": [0.6, 0.8], "assist": [0.25, 0.45], "human": [0.0, 0.0]}}, "retainer": 2500}</script><script type="application/json" id="sample-data">{"tickets": 7626, "from": "2026-09-01", "to": "2026-11-30", "days": 91, "per_month": 2550.938901098901, "rows": [{"type": "order_status", "name": "Where is my order", "fit": "automate", "why": "Order lookup plus tracking policy", "tickets": 1468, "share": 0.1924993443482822, "per_month": 491.05406593406593, "minutes": 5.1, "minutes_measured": true, "hours_low": 20.1332167032967, "hours_high": 26.84428893772894, "examples": ["Paczka [number]", "Where is my order [number]?", "Still waiting"]}, {"type": "return_request", "name": "Return an item", "fit": "automate", "why": "Return terms and link are fixed policy", "tickets": 1235, "share": 0.16194597429845267, "per_month": 413.1142857142857, "minutes": 5.9, "minutes_measured": true, "hours_low": 20.2426, "hours_high": 26.990133333333336, "examples": ["Return", "Zwrot zamówienia [number]", "Exchange for a bigger size"]}, {"type": "other", "name": "Other", "fit": "human", "why": "Not a recognised request type", "tickets": 884, "share": 0.11591922370836612, "per_month": 295.70285714285717, "minutes": 5.2, "minutes_measured": true, "hours_low": 0.0, "hours_high": 0.0, "examples": ["Заказ [number]", "Сотрудничество", "Order [number]"]}, {"type": "damaged_item", "name": "Damaged, wrong or missing item", "fit": "assist", "why": "Someone has to look at the photo", "tickets": 611, "share": 0.08012063991607658, "per_month": 204.38285714285715, "minutes": 9.1, "minutes_measured": true, "hours_low": 6.046326190476191, "hours_high": 10.883387142857144, "examples": ["Не тот цвет", "Wrong item", "Arrived broken"]}, {"type": "product_question", "name": "Product care and use", "fit": "automate", "why": "Answered from product pages", "tickets": 579, "share": 0.07592446892210858, "per_month": 193.67868131868133, "minutes": 4.6, "minutes_measured": true, "hours_low": 6.972432527472526, "hours_high": 9.296576703296704, "examples": ["Посудомойка", "Patelnia żeliwna", "Zmywarka"]}, {"type": "shipping_info", "name": "Delivery cost and countries", "fit": "automate", "why": "Answer is fixed policy", "tickets": 509, "share": 0.06674534487280356, "per_month": 170.2632967032967, "minutes": 3.6, "minutes_measured": true, "hours_low": 4.426845714285715, "hours_high": 5.902460952380952, "examples": ["Do you ship to Norway?", "Koszt dostawy", "Доставка"]}, {"type": "order_change", "name": "Change or cancel an order", "fit": "assist", "why": "Someone has to make the change in the shop", "tickets": 503, "share": 0.06595856281143457, "per_month": 168.25626373626375, "minutes": 5.1, "minutes_measured": true, "hours_low": 2.1733100732600734, "hours_high": 3.9119581318681322, "examples": ["Anulowanie [number]", "Cancel my order [number]", "Zmiana adresu"]}, {"type": "discount_code", "name": "Discount code", "fit": "automate", "why": "Answer is fixed policy", "tickets": 363, "share": 0.04760031471282455, "per_month": 121.42549450549451, "minutes": 4.0, "minutes_measured": true, "hours_low": 3.642764835164835, "hours_high": 4.857019780219781, "examples": ["Discount code not working", "Kod rabatowy nie działa", "Forgot my promo code"]}, {"type": "refund_status", "name": "Where is my refund", "fit": "automate", "why": "Refund timing is policy; status is a lookup", "tickets": 363, "share": 0.04760031471282455, "per_month": 121.42549450549451, "minutes": 5.9, "minutes_measured": true, "hours_low": 5.949849230769231, "hours_high": 7.9331323076923095, "examples": ["Money back?", "Когда вернут деньги? [number]", "Refund not received"]}, {"type": "payment_issue", "name": "Payment problem", "fit": "assist", "why": "Someone may need to check the payment provider", "tickets": 245, "share": 0.03212693417256753, "per_month": 81.95384615384616, "minutes": 7.0, "minutes_measured": true, "hours_low": 1.7073717948717948, "hours_high": 3.0732692307692315, "examples": ["Płatność BLIK", "Оплата не прошла", "Card declined"]}, {"type": "stock_availability", "name": "Back in stock", "fit": "automate", "why": "Answer is fixed policy", "tickets": 239, "share": 0.03134015211119853, "per_month": 79.94681318681319, "minutes": 3.0, "minutes_measured": true, "hours_low": 1.5989362637362636, "hours_high": 2.1319150183150186, "examples": ["Back in stock?", "Наличие", "Dostępność"]}, {"type": "invoice_request", "name": "VAT invoice", "fit": "automate", "why": "Collect the details, issue in one step", "tickets": 238, "share": 0.03120902176763703, "per_month": 79.6123076923077, "minutes": 5.1, "minutes_measured": true, "hours_low": 3.2641046153846154, "hours_high": 4.352139487179487, "examples": ["Faktura [number]", "Инвойс [number]", "Invoice for [number]"]}, {"type": "account_access", "name": "Login and password", "fit": "automate", "why": "Reset steps are fixed", "tickets": 159, "share": 0.020849724626278522, "per_month": 53.18637362637363, "minutes": 3.5, "minutes_measured": true, "hours_low": 1.3296593406593407, "hours_high": 1.7728791208791213, "examples": ["Współpraca", "Logowanie", "Cannot log in"]}, {"type": "warranty_claim", "name": "Warranty claim", "fit": "assist", "why": "Someone has to judge the defect", "tickets": 148, "share": 0.01940729084710202, "per_month": 49.50681318681319, "minutes": 10.649999999999999, "minutes_measured": true, "hours_low": 1.7843080586080584, "hours_high": 3.211754505494505, "examples": ["Warranty", "Reklamacja [number]", "Гарантия [number]"]}, {"type": "serious_complaint", "name": "Legal, safety or chargeback", "fit": "human", "why": "Money, health or legal risk", "tickets": 53, "share": 0.006949908208759507, "per_month": 17.728791208791208, "minutes": 18.9, "minutes_measured": true, "hours_low": 0.0, "hours_high": 0.0, "examples": ["Legal action", "Обращаюсь к юристу", "Sprawa trafi do UOKiK"]}, {"type": "privacy_request", "name": "Personal data request", "fit": "human", "why": "Legal deadline and identity check", "tickets": 29, "share": 0.003802779963283504, "per_month": 9.70065934065934, "minutes": 13.4, "minutes_measured": true, "hours_low": 0.0, "hours_high": 0.0, "examples": ["GDPR request", "RODO", "Персональные данные"]}], "hours_low": 79.27172534798534, "hours_high": 111.16091465201467, "automate_share": 0.6757146603724102, "hourly_cost": null, "languages": {"en": 3790, "pl": 2690, "ru": 1146}, "skipped": {"spam, merged or deleted": 147}, "with_message": 1.0, "check": {"n": 300, "correct": 250}, "other_words": [["zamówienie", 235], ["order", 219], ["заказ", 116], ["about", 114], ["carafe", 114], ["question", 114], ["disappointed", 111], ["hello", 41]], "assumptions": {"handle_minutes": 6.0, "review_minutes": {"automate": 1.0, "assist": 2.0}, "usable_share": {"automate": [0.6, 0.8], "assist": [0.25, 0.45], "human": [0.0, 0.0]}}}</script>
+<script>
+// The ticket X-ray in the browser. Same rules and arithmetic as supportkit/xray.py; tests compare the two.
+// Request types, column names and assumptions come from Python through `config`, so they are written once.
+function makeXray(config) {
+  const W = '[\\p{L}\\p{N}_]', B = `(?:(?<!${W})(?=${W})|(?<=${W})(?!${W}))`; // \w and \b as Python reads them
+  const re = (p, flags) => new RegExp(p.replaceAll('\\b', B).replaceAll('\\w', '\\p{L}\\p{N}_'), flags);
+  const patterns = config.types.map(t => [t.key, t.patterns.map(p => new RegExp(`(?<!${W})` + p.replaceAll('\\b', B), 'iu'))]);
+  const kinds = Object.fromEntries(config.types.map(t => [t.key, t]));
+  const POLISH = new Set(config.polish), ENGLISH = new Set(config.english);
+  const NO_UNIT = 'handling times ignored because the unit is unclear';
+
+  function classify(subject, body) {
+    let best = 'other', top = 0; const found = {};
+    for (const [key, list] of patterns) {
+      let score = 0;
+      for (const p of list) score += 2 * p.test(subject) + p.test(body);
+      if (score) found[key] = score;
+      if (score > top) { best = key; top = score; }
+    }
+    return config.priority.find(k => found[k]) || best;
+  }
+  function language(text) {
+    text = text.toLowerCase();
+    const letters = text.match(/\p{L}/gu);
+    if (!letters) return 'en';
+    if ((text.match(/[а-яё]/g) || []).length / letters.length > 0.3) return 'ru';
+    const words = new Set(text.match(/[\p{L}\p{N}_]+/gu)); let pl = 2 * (text.match(/[ąćęłńśźż]/g) || []).length, en = 0;
+    for (const w of words) { pl += POLISH.has(w); en += ENGLISH.has(w); }
+    return pl > en ? 'pl' : 'en';
+  }
+  const EMAIL = re('[\\w.+\\-]+@[\\w\\-]+(\\.[\\w\\-]+)+', 'gu'), PHONE = /\+?\d[\d \-()]{7,}\d/g, NUMBER = re('#?\\b[A-Z]{0,4}-?\\d{4,}\\b', 'gu');
+  const redact = t => t.replace(EMAIL, '[email]').replace(PHONE, '[number]').replace(NUMBER, '[number]');
+
+  function* csvRows(text, delimiter) {
+    const n = text.length; let i = 0, row = [];
+    const plain = () => { const s = i; while (i < n && text[i] !== delimiter && text[i] !== '\n' && text[i] !== '\r') i++; return text.slice(s, i); };
+    while (i < n) {
+      if (text[i] === '"') {
+        let value = '', j = i + 1;
+        for (;;) {
+          const k = text.indexOf('"', j);
+          if (k < 0) { value += text.slice(j); i = n; break; }
+          if (text[k + 1] === '"') { value += text.slice(j, k + 1); j = k + 2; } else { value += text.slice(j, k); i = k + 1; break; }
+        }
+        row.push(value + plain());
+      } else row.push(plain());
+      if (text[i] === delimiter && i < n) { i++; if (i >= n) row.push(''); continue; }
+      if (text[i] === '\r') i++;
+      if (text[i] === '\n') i++;
+      if (row.length > 1 || row[0] !== '') yield row;
+      row = [];
+    }
+    if (row.length) yield row;
+  }
+  function* jsonRows(text) {
+    let items;
+    try { const all = JSON.parse(text); items = Array.isArray(all) ? all : all.tickets || [all]; }
+    catch { items = text.split('\n').filter(l => l.trim()).map(l => JSON.parse(l)); }
+    for (const item of items) {
+      const t = item.ticket || item;
+      yield [String(t.id ?? ''), t.created_at, t.subject || t.raw_subject, t.description, t.status];
+    }
+  }
+  function mapColumns(header, overrides) {
+    const lower = {}, found = {};
+    header.forEach((h, i) => { lower[h.trim().toLowerCase().replaceAll('_', ' ')] = i; });
+    for (const [field, names] of Object.entries(config.aliases)) { const name = names.find(x => x in lower); if (name) found[field] = lower[name]; }
+    for (const [field, column] of Object.entries(overrides || {})) if (header.includes(column)) found[field] = header.indexOf(column);
+    if (!('created' in found) || !('subject' in found || 'body' in found)) throw Object.assign(new Error('columns'), { header });
+    return found;
+  }
+  function timeUnit(column) {
+    const m = /\b(s|sec|seconds?|m|min|minutes?)\b/.exec(column.toLowerCase());
+    return m && (m[1].startsWith('s') ? 'seconds' : 'minutes');
+  }
+  function parseMinutes(text, unit) {
+    if (!text) return null;
+    const num = s => /^\s*[+-]?(\d+\.?\d*|\.\d+)\s*$/.test(s) ? +s : NaN;
+    if (text.includes(':')) {
+      const [h, m, s, ...more] = text.split(':').map(num);
+      return more.length || Number.isNaN(h + m + s) || s === undefined ? null : h * 60 + m + s / 60;
+    }
+    const v = num(text.replace(',', '.'));
+    return Number.isNaN(v) || !unit ? null : unit === 'seconds' ? v / 60 : v;
+  }
+
+  // Slow part: read files and sort every ticket. `pause` lets the page redraw between batches.
+  async function read(files, overrides, pause = async () => {}) {
+    const tickets = [], skipped = {}, seen = new Set(), skip = k => { skipped[k] = (skipped[k] || 0) + 1; };
+    for (const { name, text: raw } of files) {
+      const text = raw.replace(/^\uFEFF/, ''), json = /^\s*[{[]/.test(text);
+      let rows, cols, header = ['id', 'created', 'subject', 'description', 'status'];
+      if (json) { rows = jsonRows(text); cols = { id: 0, created: 1, subject: 2, body: 3, status: 4 }; }
+      else {
+        const line = text.slice(0, 8192).split(/\r?\n/)[0], count = d => line.split(d).length;
+        rows = csvRows(text, [',', ';', '\t'].reduce((a, b) => count(b) > count(a) ? b : a));
+        header = rows.next().value || [];
+        cols = mapColumns(header, overrides);
+      }
+      const unit = timeUnit(header[cols.minutes] || ''); let n = 1;
+      for (const row of rows) {
+        n++;
+        if (n % 400 === 0) await pause(tickets.length);
+        const get = f => String(row[cols[f]] ?? '').trim(), id = get('id') || `${name}-row-${n}`;
+        if (seen.has(id)) { skip('repeated rows for the same ticket'); continue; }
+        seen.add(id);
+        if (config.skip_status.includes(get('status').toLowerCase())) { skip('spam, merged or deleted'); continue; }
+        const subject = get('subject'), body = get('body');
+        if (!subject && !body) { skip('no text'); continue; }
+        tickets.push({ id, created: get('created'), type: classify(subject, body), language: language(subject + ' ' + body),
+          example: Array.from(redact(subject || body)).slice(0, 90).join(''), message: !!body, time: get('minutes'), unit });
+      }
+    }
+    return { tickets, skipped, json: files.some(f => /^\s*[{[]/.test(f.text)) };
+  }
+
+  // ISO dates as in Python. Also 30/12/2026 and 12/30/2026, which spreadsheets like to write.
+  const ISO = /^(\d{4})-(\d\d)-(\d\d)(?:[T ]\d\d.*)?$/, SLASH = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})(?:\D.*)?$/;
+  function dateOrder(tickets) {
+    let day = false, month = false, any = false;
+    for (const t of tickets) { const m = SLASH.exec(t.created); if (m) { any = true; day ||= +m[1] > 12; month ||= +m[2] > 12; } }
+    return !any ? null : day && !month ? 'day' : month && !day ? 'month' : 'unclear';
+  }
+  function parseDay(text, order) {
+    let m = ISO.exec(text), y, mo, d;
+    if (m) [, y, mo, d] = m; else if ((m = SLASH.exec(text))) { y = m[3]; [d, mo] = order === 'month' ? [m[2], m[1]] : [m[1], m[2]]; } else return null;
+    const at = Date.UTC(y, mo - 1, d), back = new Date(at);
+    return back.getUTCMonth() === mo - 1 && back.getUTCDate() === +d ? at : null;
+  }
+  const iso = at => new Date(at).toISOString().slice(0, 10);
+
+  function analyse(data, { since, until, unit, order, handleMinutes, hourlyCost } = {}) {
+    const a = config.assumptions, base = handleMinutes || a.handle_minutes, skipped = { ...data.skipped }, skip = k => { skipped[k] = (skipped[k] || 0) + 1; };
+    order ||= dateOrder(data.tickets);
+    const groups = {}, languages = {}; let total = 0, first = Infinity, last = -Infinity, withMessage = 0;
+    for (const t of data.tickets) {
+      const at = parseDay(t.created, order);
+      if (at === null) { skip('unreadable date'); continue; }
+      if ((since && iso(at) < since) || (until && iso(at) > until)) { skip('outside the chosen dates'); continue; }
+      const minutes = parseMinutes(t.time, unit || t.unit);
+      if (t.time && minutes === null) skip(NO_UNIT);
+      total++; first = Math.min(first, at); last = Math.max(last, at); withMessage += t.message;
+      languages[t.language] = (languages[t.language] || 0) + 1;
+      const g = groups[t.type] ||= { n: 0, timed: [], examples: new Set() };
+      g.n++; if (minutes) g.timed.push(minutes); if (g.examples.size < 3) g.examples.add(t.example);
+    }
+    if (!total) throw new Error(skipped['unreadable date'] ? 'dates' : 'empty');
+    const days = Math.round((last - first) / 864e5) + 1, months = days / 30.44;
+    const rows = Object.entries(groups).map(([type, g]) => {
+      const kind = kinds[type], s = g.timed.sort((x, y) => x - y), mid = s.length >> 1, measured = s.length >= 20;
+      const minutes = measured ? (s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2) : base;
+      const each = Math.max(0, minutes - (a.review_minutes[kind.fit] || 0)), hours = i => g.n / months * a.usable_share[kind.fit][i] * each / 60;
+      return { type, name: kind.name, fit: kind.fit, why: kind.why, tickets: g.n, share: g.n / total, per_month: g.n / months, minutes,
+        minutes_measured: measured, hours_low: hours(0), hours_high: hours(1), examples: [...g.examples] };
+    }).sort((x, y) => y.tickets - x.tickets || (x.type < y.type ? -1 : 1));
+    const sum = k => rows.reduce((s, r) => s + r[k], 0);
+    return { tickets: total, from: iso(first), to: iso(last), days, per_month: total / months, rows, hours_low: sum('hours_low'), hours_high: sum('hours_high'),
+      automate_share: rows.filter(r => r.fit === 'automate').reduce((s, r) => s + r.share, 0), hourly_cost: hourlyCost || null,
+      languages, skipped, with_message: withMessage / total, assumptions: { ...a, handle_minutes: base } };
+  }
+  return { read, analyse, dateOrder, NO_UNIT };
+}
+if (typeof module !== 'undefined') module.exports = makeXray;
+{
+  const CONFIG = JSON.parse(document.getElementById('config').textContent), X = makeXray(CONFIG), $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), num = n => Math.round(n).toLocaleString('en-US'), pct = n => Math.round(n * 100) + '%';
+  const range = (a, b) => num(a) === num(b) ? num(a) : `${num(a)}–${num(b)}`;
+  const LABEL = { automate: 'Automate', assist: 'Draft helps', human: 'Keep with a person' }, NAMES = { en: 'English', pl: 'Polish', ru: 'Russian' };
+  let files = [], data = null, run = 0;
+
+  const table = (head, rows) => `<div class="scroll"><table><thead><tr>${head.map(([h, n, c]) => `<th class="${c || (n ? 'n' : '')}">${h}</th>`).join('')}</tr></thead><tbody>${
+    rows.map(r => `<tr>${r.map((c, i) => `<td class="${head[i][2] || (head[i][1] ? 'n' : '')}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+  function report(r, sample) {
+    const a = r.assumptions, best = r.rows.filter(x => x.hours_high).sort((x, y) => y.hours_high - x.hours_high).slice(0, 3), top = r.rows[0].tickets;
+    const other = r.rows.find(x => x.type === 'other'), bad = t => `<p class="bad">${t}</p>`, out = [];
+    out.push(`<h2 id="result" tabindex="-1">${sample ? 'Sample: a fictional store' : 'What your tickets are made of'}</h2><p class="soft">${num(r.tickets)} tickets, ${r.from} to ${r.to}</p>`);
+    out.push(`<div class="figs"><div><b>${num(r.per_month)}</b><span>tickets a month</span></div><div><b>${pct(r.automate_share)}</b><span>are types a draft can answer</span></div><div><b>${range(r.hours_low, r.hours_high)}</b><span>hours saved a month, estimated</span></div></div>`);
+    if (r.days < 28) out.push(bad(`These tickets cover only ${r.days} day${r.days === 1 ? '' : 's'}, so the monthly figures are rough.`));
+    if (r.with_message < 0.5) out.push(bad('Most of these tickets have only a subject line, no message, so the sorting is less certain.'));
+    if (other && other.share > 0.35) out.push(bad(`${pct(other.share)} of tickets matched no known type, so the hours are probably too low. The sorting knows English, Polish and Russian only.`));
+    if (r.hourly_cost) {
+      const lo = r.hours_low * r.hourly_cost, hi = r.hours_high * r.hourly_cost, fee = CONFIG.retainer;
+      out.push(`<p>At $${esc(r.hourly_cost)} an hour, that is <strong>$${num(lo)}–$${num(hi)}</strong> of support time a month. Monthly care costs $${num(fee)}, so ${lo > fee ? 'on these estimates it would pay for itself.' : hi < fee ? 'it would cost more than it saves. I would not recommend it.' : 'it could go either way. A pilot would settle it.'}</p>`);
+    }
+    if (best.length) out.push(`<h3>Start with ${best.length > 1 ? `these ${best.length}` : 'this one'}</h3>` + table([['Request type'], ['Hours saved a month', 1], ['Why it fits']], best.map(x => [`<strong>${esc(x.name)}</strong>`, range(x.hours_low, x.hours_high), esc(x.why)])));
+    out.push('<h3>All request types</h3>' + table([['Request type'], ['', 0, 'bar'], ['Tickets', 1], ['Share', 1], ['Min each', 1], ['Hours saved / month', 1], ['Recommendation']],
+      r.rows.map(x => [esc(x.name), `<span class="track"><span class="fill" style="width:${(100 * x.tickets / top).toFixed(1)}%"></span></span>`, num(x.tickets), (x.share * 100).toFixed(1) + '%', x.minutes.toFixed(1) + (x.minutes_measured ? '' : '*'), x.hours_high ? range(x.hours_low, x.hours_high) : '–', LABEL[x.fit]])));
+    if (r.rows.some(x => !x.minutes_measured)) out.push(`<p class="soft">* Assumed ${a.handle_minutes} minutes, because the export has too few handling times for this type.</p>`);
+    out.push('<h3>Check the sorting yourself</h3><p>Do these subjects belong under these types? If many look wrong, the hours above are wrong too. Email addresses and long numbers are hidden, but names are not.</p>' + table([['Request type'], ['Examples']], r.rows.map(x => [esc(x.name), x.examples.map(esc).join('<br>')])));
+    const share = k => a.usable_share[k].map(pct).join('–');
+    out.push('<h3>How the hours are estimated</h3><p>Tickets a month × share with a usable draft × (handling time − review time). A person still approves every reply.</p>' + table([['Assumption'], ['Automate', 1], ['Draft helps', 1]],
+      [['Share of drafts usable with little or no editing', share('automate'), share('assist')], ['Minutes to review a draft', a.review_minutes.automate, a.review_minutes.assist]]) + '<p>The usable share is an assumption, not a result. Only a pilot on your own tickets measures it.</p>');
+    out.push(`<p class="soft">Languages: ${Object.entries(r.languages).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${NAMES[k]} ${pct(v / r.tickets)}`).join(', ')}.</p>`);
+    const left = Object.entries(r.skipped).filter(([k]) => k !== X.NO_UNIT);
+    if (left.length) out.push(`<p class="soft">Left out: ${left.map(([k, v]) => `${num(v)} ${esc(k)}`).join(', ')}.</p>`);
+    return out.join('');
+  }
+
+  function say(text, isError) { $('status').textContent = text; $('status').className = isError ? 'bad' : ''; }
+  function show(result, sample) {
+    $('report').innerHTML = report(result, sample); $('out').hidden = false; $('adjust').hidden = sample; $('save').hidden = sample; $('next').hidden = sample;
+  }
+  const value = id => $(id).value;
+  function update() {
+    if (!data) return;
+    const guess = X.dateOrder(data.tickets);
+    $('order-row').hidden = guess !== 'unclear';
+    try {
+      const result = X.analyse(data, { since: value('since'), until: value('until'), unit: value('unit'), order: guess === 'unclear' ? value('order') : guess, handleMinutes: +value('handle') || 0, hourlyCost: +value('cost') || 0 });
+      $('unit-row').hidden = !result.skipped[X.NO_UNIT] && !value('unit');
+      const hints = [];
+      if (guess === 'unclear') hints.push('Dates such as 03/04/2026 can be read two ways. Choose the right one below.');
+      if (result.skipped[X.NO_UNIT]) hints.push('Your export has handling times but does not say whether they are seconds or minutes. Choose below to use them.');
+      if (data.json && !value('since')) hints.push('Zendesk also exports old tickets that were updated recently. Set the first day of your period below.');
+      $('hint').textContent = hints.join(' '); $('hint').hidden = !hints.length;
+      show(result, false); say('Done. Nothing left your computer.');
+      return true;
+    } catch (e) {
+      $('out').hidden = true;
+      $('adjust').hidden = false; $('hint').hidden = true;
+      say(e.message === 'dates' ? `The dates could not be read. They look like "${data.tickets[0].created}". Export them as 2026-12-30 and try again.` : e.message === 'empty' ? 'No tickets are left to count. Check the dates below, or the file.' : `Something went wrong: ${e.message}`, true);
+    }
+  }
+  async function analyseFiles(overrides) {
+    const mine = ++run; let drawn = 0;
+    data = null; $('out').hidden = true; $('adjust').hidden = true; $('columns').hidden = true; say('Reading…');
+    try {
+      const read = await X.read(files, overrides, async n => {
+        if (mine !== run) throw new Error('stopped');
+        if (performance.now() - drawn > 80) { say(`Sorted ${num(n)} tickets…`); await new Promise(ok => setTimeout(ok)); drawn = performance.now(); }
+      });
+      if (mine !== run) return;
+      data = read;
+      if (!data.tickets.length) { say('No tickets found in this file.', true); return; }
+      if (update()) $('result').focus();
+    } catch (e) {
+      if (e.message === 'stopped') return;
+      if (!e.header) { say(e instanceof SyntaxError ? 'This looks like JSON, but it could not be read.' : `Something went wrong: ${e.message}`, true); return; }
+      say('I could not tell which columns to use. Please choose them.', true);
+      for (const f of ['created', 'subject', 'body']) $('col-' + f).innerHTML = '<option value="">Not in this file</option>' + e.header.map(h => `<option>${esc(h)}</option>`).join('');
+      $('columns').hidden = false;
+    }
+  }
+  async function pick(list) {
+    const chosen = [...list]; if (!chosen.length) return;
+    const mine = ++run; $('out').hidden = true; $('adjust').hidden = true; $('columns').hidden = true; data = null; say('Reading…');
+    for (const id of ['since', 'until', 'unit', 'handle', 'cost']) $(id).value = '';
+    const loaded = [];
+    for (const f of chosen) {
+      const bytes = new Uint8Array(await f.arrayBuffer()); let text;
+      if (mine !== run) return;
+      if (bytes[0] === 0x50 && bytes[1] === 0x4b) { say(`${f.name} is a zip or Excel file. Unzip it, or save the sheet as CSV UTF-8, then choose that file.`, true); return; }
+      try { text = new TextDecoder(bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le' : 'utf-8', { fatal: true }).decode(bytes); }
+      catch { say(`${f.name} could not be read as text. Save it as CSV UTF-8 and try again.`, true); return; }
+      if (!text.trim()) { say(`${f.name} is empty.`, true); return; }
+      loaded.push({ name: f.name, text });
+    }
+    files = loaded; await analyseFiles();
+  }
+
+  $('file').onchange = e => { pick(e.target.files); };
+  const drop = $('drop');
+  addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+  addEventListener('dragleave', e => { if (!e.relatedTarget) drop.classList.remove('over'); });
+  addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); pick(e.dataTransfer.files); });
+  $('sample').onclick = () => { run++; data = null; $('columns').hidden = true; say(''); show(JSON.parse($('sample-data').textContent), true); $('result').focus(); };
+  $('use-columns').onclick = () => analyseFiles(Object.fromEntries(['created', 'subject', 'body'].filter(f => value('col-' + f)).map(f => [f, value('col-' + f)])));
+  for (const id of ['since', 'until', 'unit', 'order', 'handle', 'cost']) $(id).onchange = update;
+  $('save').onclick = () => {
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ticket X-ray</title><style>${$('report-css').textContent}</style></head><body><main class="report">${$('report').innerHTML}</main></body></html>`;
+    const a = document.createElement('a'), url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    a.href = url; a.download = 'ticket-xray.html'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  $('drop').hidden = false;
+}
+</script></body></html>
