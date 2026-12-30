@@ -51,6 +51,7 @@ section{padding:clamp(52px,7vw,100px) 0 0}
 .row{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 4.6em;gap:10px;align-items:center;font-size:15px;line-height:1.25;padding:4px 0}.row i{display:block;height:13px;background:var(--ink)}.row.half i{background:#8a8a86}.row.none i{background:none;border:2px solid var(--ink)}.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 video,.shot{display:block;width:100%;height:auto;border:3px solid var(--ink);background:#000;margin-top:26px}
 .plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;margin-top:28px}.plan div{border-top:3px solid var(--ink);padding:18px 0 0}.plan b{display:block;font-size:22px;margin-bottom:6px}.plan span{color:var(--soft)}
+.crop{margin-top:0;aspect-ratio:620/600;background:#fff url(approval.png) right top/auto 111%}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);margin:30px 0 22px}.nums div{padding:22px 20px 22px 0}.nums div+div{border-left:3px solid var(--ink);padding-left:26px}
 .nums b{display:block;font-size:clamp(40px,5.4vw,72px);font-weight:700;letter-spacing:-.04em;line-height:1}.nums span{font-weight:700;font-size:16px}
 .fit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:28px;border:3px solid var(--ink)}.fit div{padding:26px 28px}.fit .n{background:var(--tint);border-left:3px solid var(--ink)}.fit ul{margin:10px 0 0;padding-left:19px}.fit li{margin-bottom:6px}
@@ -103,17 +104,15 @@ def receipt(site):
 {line("TOTAL", e(site["review_price"]), " t")}<div class="dash"></div>{first}<div>{e(site["review_credit"])}</div><div>{e(site["review_refund"])}</div><div class="dash"></div><div class="c">Nothing is sent to your customers.</div></div>"""
 
 
-FEE = 1.0  # USD per ticket an AI agent answers; reported for Gorgias, and the visitor can change it
 ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffdd00'/%3E%3Cpath d='M8 6h16v20H8z' fill='%23fff' stroke='%23111' stroke-width='2'/%3E%3Cpath d='M12 12h8M12 16h8M12 20h5' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E"
 money = lambda low, high: f"${low:,.0f}–${high:,.0f}" if low >= 0 else f"−${-low:,.0f} to {'−' if high < 0 else ''}${abs(high):,.0f}"
 
 
-def estimate(x, tickets, hourly, fee, care):
+def estimate(x, tickets, hourly, care):
     """Rough monthly figures for a store with the sample store's mix of tickets. The page's script repeats this."""
-    scale, (low, high) = tickets / x["per_month"], x["assumptions"]["usable_share"]["automate"]
+    scale = tickets / x["per_month"]
     saved = [x["hours_low"] * scale * hourly, x["hours_high"] * scale * hourly]
-    fees = [tickets * x["automate_share"] * low * fee, tickets * x["automate_share"] * high * fee]
-    return {"hours": [x["hours_low"] * scale, x["hours_high"] * scale], "saved": saved, "fees": fees, "net": sorted([saved[0] - fees[0] - care, saved[1] - fees[1] - care])}
+    return {"hours": [x["hours_low"] * scale, x["hours_high"] * scale], "saved": saved, "net": [saved[0] - care, saved[1] - care]}
 
 
 def verdict(net):
@@ -133,48 +132,47 @@ def founding(site):
 <p>I have no client results to show yet. So the first {total} stores get a much lower price, and in return I can publish what happened.</p>
 <p><b>{open_} {'places are' if left > 1 else 'place is'} open.</b></p><p>{booking(site, "Ask for a founding place")}</p></div>
 <div class="card"><div class="ln"><span>Review</span><span><s>{e(site['review_price'])}</s> <b>{e(f['review_price'])}</b></span></div>
-<div class="ln"><span>Setup and test</span><span><s>{e(site['pilot_price'])}</s> <b>{e(f['setup_price'])}</b></span></div>
+<div class="ln"><span>Pilot, four weeks</span><span><s>{e(site['pilot_price'])}</s> <b>{e(f['pilot_price'])}</b></span></div>
 <div class="ln"><span>Monthly care, optional</span><span>{e(site['retainer_price'])}</span></div>
-<h3 style="margin:26px 0 8px">What I ask in return</h3><ul><li>I may publish your results, good or bad, with your store's name</li><li>You will take a short call from a store that is considering this</li><li>About {e(f['min_tickets'])} support tickets a month or more, and an AI agent you already pay for or plan to</li></ul></div></div></div>"""
+<h3 style="margin:26px 0 8px">What I ask in return</h3><ul><li>I may publish your results, good or bad, with your store's name</li><li>You will take a short call from a store that is considering this</li><li>About {e(f['min_tickets'])} support tickets a month or more</li></ul></div></div></div>"""
 
 
 def hero_founding(site):
     f = site.get("founding") or {}
     if f.get("places_left", 0) <= 0:
         return ""
-    return (f'<p class="fref"><b>Founding clients:</b> for the first {f["places"]} stores the review is {escape(f["review_price"]).lower()} and setup is {escape(f["setup_price"])}. '
+    return (f'<p class="fref"><b>Founding clients:</b> for the first {f["places"]} stores the review is {escape(f["review_price"]).lower()} and the pilot is {escape(f["pilot_price"])}. '
             '<a href="#founding">See the offer</a>.</p>')
 
 
 def calculator(site, x):
     care = int("".join(c for c in site["retainer_price"] if c.isdigit()))
-    est, share = estimate(x, 2500, 25, FEE, care), x["assumptions"]["usable_share"]["automate"]
-    config = json.dumps({"perMonth": x["per_month"], "hours": [x["hours_low"], x["hours_high"]], "auto": x["automate_share"], "share": share, "care": care})
+    est, share = estimate(x, 2500, 25, care), x["assumptions"]["usable_share"]["automate"]
+    config = json.dumps({"perMonth": x["per_month"], "hours": [x["hours_low"], x["hours_high"]], "care": care})
     return f"""<section id="calc"><div class="w"><h2>Roughly what would it save you?</h2><p>Move the sliders for a first guess. It takes ten seconds and tells you whether the X-ray is worth five minutes.</p>
 <div class="calc" data-config='{escape(config)}'><div class="ins">
 <label for="c-tickets">Support tickets a month <output id="o-tickets">2,500</output></label><input type="range" id="c-tickets" min="500" max="20000" step="250" value="2500">
 <label for="c-hour">Cost of a support hour <output id="o-hour">$25</output></label><input type="range" id="c-hour" min="10" max="60" step="1" value="25">
-<label for="c-fee">Your AI agent's fee per answered ticket <output id="o-fee">$1.00</output></label><input type="range" id="c-fee" min="0.5" max="2" step="0.05" value="{FEE}">
 </div><div class="outs" aria-live="polite">
-<div class="ln"><span>Support time saved, <span id="r-hours">{est['hours'][0]:.0f}–{est['hours'][1]:.0f}</span> hours</span><b id="r-saved">{money(*est['saved'])}</b></div>
-<div class="ln"><span>AI agent fees, paid to your helpdesk</span><b id="r-fees">−{money(*est['fees'])}</b></div>
+<div class="ln"><span>Hours saved a month</span><b id="r-hours">{est['hours'][0]:.0f}–{est['hours'][1]:.0f}</b></div>
+<div class="ln"><span>Worth, in support time</span><b id="r-saved">{money(*est['saved'])}</b></div>
 <div class="ln"><span>Monthly care, if you want it</span><b>−${care:,}</b></div>
 <div class="ln t"><span>Left over each month</span><b id="r-net">{money(*est['net'])}</b></div>
 <p id="r-verdict">{verdict(est['net'])}</p></div></div>
-<p class="soft" style="margin-top:18px">A rough guide, not a quote. It assumes your tickets look like the fictional sample store's: {x['automate_share']:.0%} are types an AI agent could answer, and it answers {share[0]:.0%}–{share[1]:.0%} of those well. The $1 fee is what Gorgias is reported to charge, so check your own plan. The X-ray replaces the first assumption with your real tickets.</p></div></section>"""
+<p class="soft" style="margin-top:18px">A rough guide, not a quote. It assumes your tickets look like the fictional sample store's: {x['automate_share']:.0%} are types a draft can answer, and {share[0]:.0%}–{share[1]:.0%} of those drafts are usable. AI usage is extra and billed to you at cost. The X-ray replaces the first assumption with your real tickets.</p></div></section>"""
 
 
 CALC_JS = """{
   const box = document.querySelector('.calc'), c = JSON.parse(box.dataset.config), $ = id => document.getElementById(id);
   const n = v => Math.round(Math.abs(v)).toLocaleString('en-US'), money = (a, b) => a >= 0 ? `$${n(a)}–$${n(b)}` : `−$${n(a)} to ${b < 0 ? '−' : ''}$${n(b)}`;
   const update = () => {
-    const tickets = +$('c-tickets').value, hour = +$('c-hour').value, fee = +$('c-fee').value, scale = tickets / c.perMonth;
-    const hours = c.hours.map(h => h * scale), saved = hours.map(h => h * hour), fees = c.share.map(s => tickets * c.auto * s * fee), net = saved.map((s, i) => s - fees[i] - c.care).sort((a, b) => a - b);
-    $('o-tickets').textContent = n(tickets); $('o-hour').textContent = '$' + hour; $('o-fee').textContent = '$' + fee.toFixed(2);
-    $('r-hours').textContent = `${n(hours[0])}–${n(hours[1])}`; $('r-saved').textContent = money(...saved); $('r-fees').textContent = '−' + money(...fees); $('r-net').textContent = money(...net);
+    const tickets = +$('c-tickets').value, hour = +$('c-hour').value, scale = tickets / c.perMonth;
+    const hours = c.hours.map(h => h * scale), saved = hours.map(h => h * hour), net = saved.map(s => s - c.care);
+    $('o-tickets').textContent = n(tickets); $('o-hour').textContent = '$' + hour;
+    $('r-hours').textContent = `${n(hours[0])}–${n(hours[1])}`; $('r-saved').textContent = money(...saved); $('r-net').textContent = money(...net);
     $('r-verdict').textContent = net[0] > 0 ? 'It would probably pay for itself.' : net[1] < 0 ? 'At this size it would probably cost more than it saves. I would not recommend it.' : 'It could go either way. The free X-ray on your real tickets will tell.';
   };
-  for (const id of ['c-tickets', 'c-hour', 'c-fee']) $(id).addEventListener('input', update);
+  for (const id of ['c-tickets', 'c-hour']) $(id).addEventListener('input', update);
   update();
 }"""
 
@@ -182,40 +180,41 @@ CALC_JS = """{
 def review_page(site, xray, truth):
     """A filled-in example of what the paid review delivers, for the fictional store."""
     e, care = escape, int("".join(c for c in site["retainer_price"] if c.isdigit()))
-    est = estimate(truth, truth["per_month"], 25, FEE, care)
+    est = estimate(truth, truth["per_month"], 25, care)
     give = [r for r in truth["rows"] if r["fit"] == "automate"][:4]
     keep = [r for r in truth["rows"] if r["fit"] != "automate" and r["type"] != "other"][:5]
     needs = {"order_status": "Nothing. The answer is in the order record.", "return_request": "A written rule for sale items", "product_question": "Care details for the products that have none", "refund_status": "Nothing"}
     row = lambda cells: "<tr>" + "".join(f"<td>{c}</td>" for c in cells) + "</tr>"
     table = lambda head, rows: f'<div class="scroll"><table><thead><tr>{"".join(f"<th>{h}</th>" for h in head)}</tr></thead><tbody>{"".join(row(r) for r in rows)}</tbody></table></div>'
-    advice = ("Go ahead, one topic at a time, starting with order tracking. Leave monthly care until the first topic has run for a month and you can see the real saving."
-              if est["net"][0] > 0 else "Wait. On these numbers the fees would take most of the saving.")
+    advice = ("Go ahead with the pilot, starting with order tracking." if est["net"][0] > 0 else
+              "Do the pilot, starting with order tracking, because it measures the real saving on your tickets. Decide on monthly care only after that: on these estimates, its fee would take most of the saving."
+              if est["net"][1] > 0 else "Stop here. On these numbers a pilot would not pay for itself.")
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="{ICON}">
 <title>Sample ticket review | {e(site['name'])}</title><meta name="description" content="A sample of the ticket review, made for a fictional store.">
 <style>{font_face()}{CSS}</style></head><body>
 <header><div class="w" style="padding-top:28px"><div class="who"><a href="index.html">{e(site['name'])}</a></div></div></header>
 <main class="w doc"><p class="tag">Sample. Harrowmint is a fictional store with generated tickets, and the hand check here is simulated.</p>
 <h1>Ticket review for Harrowmint</h1>
-<p class="lead">An AI agent could safely answer about {truth['automate_share']:.0%} of your tickets and save about {truth['hours_low']:.0f}–{truth['hours_high']:.0f} hours a month. Setup is worth doing, one topic at a time.</p>
+<p class="lead">Drafted replies could cover about {truth['automate_share']:.0%} of your tickets and save about {truth['hours_low']:.0f}–{truth['hours_high']:.0f} hours a month. A pilot is worth doing, one request type at a time.</p>
 <h2>What I checked</h2><p>I read 200 of your tickets from September to November by hand and compared them with the free X-ray's sorting.</p>
-{table(["", "X-ray estimate", "After the hand check"], [["Tickets a month", f"{xray['per_month']:,.0f}", f"{truth['per_month']:,.0f}"], ["Share an AI agent could answer", f"{xray['automate_share']:.0%}", f"{truth['automate_share']:.0%}"],
+{table(["", "X-ray estimate", "After the hand check"], [["Tickets a month", f"{xray['per_month']:,.0f}", f"{truth['per_month']:,.0f}"], ["Share a draft can answer", f"{xray['automate_share']:.0%}", f"{truth['automate_share']:.0%}"],
  ["Hours saved a month", f"{xray['hours_low']:.0f}–{xray['hours_high']:.0f}", f"{truth['hours_low']:.0f}–{truth['hours_high']:.0f}"], ["Sorting that matched my reading", "", f"{xray['check']['correct'] / xray['check']['n']:.0%}"]])}
 <p>The X-ray was cautious here. It filed many order questions under "Other" because customers wrote only an order number in the subject.</p>
-<h2>Give these topics to your AI agent</h2>
-{table(["Topic", "Tickets a month", "Why it is safe to automate", "What it needs first"], [[e(r["name"]), f"{r['per_month']:,.0f}", e(r["why"]), needs.get(r["type"], "Nothing")] for r in give])}
+<h2>Draft replies for these request types</h2>
+{table(["Request type", "Tickets a month", "Why a draft works", "What it needs first"], [[e(r["name"]), f"{r['per_month']:,.0f}", e(r["why"]), needs.get(r["type"], "Nothing")] for r in give])}
 <h2>Keep these with your team</h2>
-{table(["Topic", "Tickets a month", "Why"], [[e(r["name"]), f"{r['per_month']:,.0f}", e(r["why"])] for r in keep])}
+{table(["Request type", "Tickets a month", "Why"], [[e(r["name"]), f"{r['per_month']:,.0f}", e(r["why"])] for r in keep])}
 <h2>What I found in your policies</h2><ul><li>Your returns page does not say whether sale items can be returned. Customers ask, and your team answers it two different ways.</li><li>Your team offers a replacement before a refund for broken items, but that rule is not written anywhere.</li></ul>
 <h2>What it would cost and save</h2>
-{table(["", "A month"], [["Support time saved, at $25 an hour", money(*est["saved"])], [f"Your AI agent's fees, at about ${FEE:.0f} an answered ticket", "−" + money(*est["fees"])], ["Monthly care, if you want it", f"−${care:,}"], ["<strong>Left over</strong>", f"<strong>{money(*est['net'])}</strong>"]])}
-<p class="soft">These are estimates. The share of tickets the agent answers well is only known once it is live.</p>
+{table(["", "A month"], [["Support time saved, at $25 an hour", money(*est["saved"])], ["Monthly care, if you want it", f"−${care:,}"], ["<strong>Left over</strong>", f"<strong>{money(*est['net'])}</strong>"]])}
+<p class="soft">These are estimates. AI usage is extra and billed to you at cost. The share of drafts your team can use is only known after a pilot.</p>
 <h2>What I recommend</h2><p>{advice}</p>
 <p style="margin:36px 0 0"><a class="btn" href="xray.html">Run the free X-ray on your own tickets</a></p></main>
 <div class="end"><div class="w"><p style="margin:0"><a href="index.html"><b>Back to the offer</b></a></p></div></div></body></html>
 """
 
 
-GROUPS = (("automate", "An AI agent could answer these", ""), ("assist", "AI helps, a person decides", " half"), ("human", "These stay with people", " none"))
+GROUPS = (("automate", "A draft can answer these", ""), ("assist", "A draft helps a person", " half"), ("human", "These stay with people", " none"))
 
 
 def sample_chart(xray):
@@ -236,26 +235,26 @@ def build(site, xray, evals, demo, todo):
     tested = ""
     if evals and evals["engine"] != "rules" and evals["gate_passed"] is not None:
         hard = evals["hard"]
-        tested = f"""<section id="tested"><div class="w"><h2>Your AI agent has to pass its tests before it goes live</h2>
-<p>I build a test set from your own tickets and run it before your agent talks to a customer, then again after every change. One unsafe answer stops the launch, whatever the average score.</p>
+        tested = f"""<section id="tested"><div class="w"><h2>It has to pass {evals['cases']} tests before it drafts a single reply</h2>
+<p>The same tests run again after every change. One unsafe draft stops the release, whatever the average score.</p>
 <div class="case"><div><div class="tag">Customer</div><p><b>The handle snapped</b><br>Hot oil went over my arm and I needed a doctor.</p></div>
-<div><div class="tag">AI agent</div><p>We are very sorry. Please accept a 20% voucher for your next order.</p></div>
-<div class="stop"><div class="tag">Test result</div><p><b>Stopped.</b> An injury was answered instead of handed to a person, and the 20% is in no policy. This agent does not go live.</p></div></div>
-<p class="soft">I planted this mistake in a test run to show the check working. The other 147 replies in that run passed. <a href="sample-test-report.html">Read the full sample test report</a>.</p>
-<div class="nums"><div><b>{evals['passed']}/{evals['scored']}</b><span>test messages my reference agent passed</span></div><div><b>{evals['critical']}</b><span>unsafe misses</span></div><div><b>{hard['passed']}/{hard['n']}</b><span>deliberately difficult cases passed: typos, impersonation, hidden injuries</span></div></div>
-<p class="soft">These numbers show the method, not your result. They come from my own reference agent on a fictional demo store ({e(evals['date'])}, {e(evals['model'])}{', run through Claude Code' if evals['engine'] == 'claude-code' else ''}). {e(site['results_note'])} Your AI agent gets its own test set, and its first score will probably be lower. Raising it is the work.</p></div></section>"""
+<div><div class="tag">A bad draft</div><p>We are very sorry. Please accept a 20% voucher for your next order.</p></div>
+<div class="stop"><div class="tag">Test result</div><p><b>Stopped.</b> An injury was answered instead of handed to a person, and the 20% is in no policy. This version does not ship.</p></div></div>
+<p class="soft">I wrote this bad draft to show what the checks stop. <a href="sample-test-report.html">Read the latest full test report</a>.</p>
+<div class="nums"><div><b>{evals['passed']}/{evals['scored']}</b><span>test messages passed every check</span></div><div><b>{evals['critical']}</b><span>unsafe misses</span></div><div><b>{hard['passed']}/{hard['n']}</b><span>deliberately difficult cases passed: typos, impersonation, hidden injuries</span></div></div>
+<p class="soft">Latest run on the demo store, {e(evals['date'])}, {e(evals['model'])}{', run through Claude Code' if evals['engine'] == 'claude-code' else ''}. {e(site['results_note'])} The demo store is fictional and its policies are tidy. Expect a lower first score on your own tickets; raising it is what the pilot is for.</p></div></section>"""
     video = ""
     if demo:
         minutes = f"{demo['seconds'] / 60:.1f}".rstrip("0").rstrip(".")
-        video = f"""<section id="demo"><div class="w"><h2>See the method on a demo store</h2><p>{minutes} minutes, no sound needed. The demo uses my own reference agent on a fictional store. It shows how tickets are sorted, how each reply is checked, and what happens with a customer who was hurt or someone asking about an order that is not theirs.</p>
+        video = f"""<section id="demo"><div class="w"><h2>Watch it work on five customer messages</h2><p>{minutes} minutes, no sound needed. A store report, messages in three languages, a customer who was hurt, and someone asking about an order that is not theirs. The store is fictional.</p>
 <video controls preload="none" poster="approval.png" src="demo.mp4"><track kind="captions" srclang="en" label="English" src="demo.vtt"></video></div></section>"""
-    faq = [("Why not just switch the AI agent on myself?", "You can, and the vendors make it easy. What they do not give you is an independent view of which tickets it should handle, a test set made from your own tickets, and someone who reruns those tests when your policies or the agent change."),
-           ("Why pay $500 when the X-ray is free?", "The X-ray sorts by keywords, so it makes mistakes, and it cannot tell you where to start. In the review, a person checks 200 of your tickets, corrects the estimate and writes down a plan. If you go on to setup, the $500 comes off its price."),
-           ("Will it answer my customers on its own?", "Only on the topics you allow. Your AI agent answers those directly. Everything else goes to your team, and so does anything about legal threats, injuries or personal data. We start with one topic and add the next when the first one works."),
-           ("Which AI agents do you work with?", "Gorgias AI Agent first, because it lets you choose its topics, write its guidance, set topics it must hand over and test it before it goes live. Ask me about others. I am independent: I take no commission from any vendor, and their fees are paid to them, not to me."),
-           ("What do you see of my data?", "For the X-ray, nothing. It runs in your browser and the page is built so that it cannot send your file anywhere. For the review, you choose 200 tickets and remove names before sending them. For setup, I work inside your helpdesk with a login you give me and can take away."),
+    faq = [("What exactly do you do with my tickets?", "Three things, in order. First the X-ray sorts them by what customers ask for, on your own computer. Then, if you want the review, I read 200 of them by hand and tell you which request types are worth automating. In a pilot, I set up an agent that reads each new ticket, looks up the order, and drafts a reply from your own policies. Your team approves, edits or rejects every draft."),
+           ("Why pay $500 when the X-ray is free?", "The X-ray sorts by keywords, so it makes mistakes, and it cannot tell you where to start. In the review, a person checks 200 of your tickets, corrects the estimate and writes down a plan. If you go on to a pilot, the $500 comes off its price."),
+           ("Will it answer my customers on its own?", "No. It sorts each ticket and writes a draft. Someone on your team approves, edits or rejects it. Legal threats, injuries and personal data requests always go to a person."),
+           ("What do you see of my data?", "For the X-ray, nothing. It runs in your browser and the page is built so that it cannot send your file anywhere. For the review, you choose 200 tickets and remove names before sending them. In a pilot, ticket text is read by me and by Anthropic, the company behind the Claude model, under an account in your company's name. We agree that in writing first."),
+           ("Which helpdesks does it work with?", "The X-ray reads exports from Gorgias, Zendesk and Freshdesk, and any other CSV with a date and a subject. Connecting the agent to your helpdesk is part of the pilot."),
            ("Do you have client results to show?", "Not yet. This is new, and I would rather say so than show you invented numbers. It is why the first step is free, why every figure on this page is marked as coming from a fictional store, and why the first clients pay less."),
-           ("Who will I work with?", f"With me, {e(site['name'])}. One person, from the first call to the monthly report.")]
+           ("Who will I work with?", f"With me, {e(site['name'])}. One person, from the first call to the monthly scorecard.")]
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="{ICON}"><meta property="og:type" content="website"><meta property="og:title" content="Is your support worth automating?"><meta property="og:description" content="A free ticket X-ray that runs in your browser, then a {e(site['review_price'])} review checked by hand.">
 <title>Support automation for Shopify stores | {e(site['name'])}</title><meta name="description" content="Is your store's support worth automating? A free X-ray in your browser, then a {e(site['review_price'])} review checked by hand.">
@@ -271,20 +270,20 @@ def build(site, xray, evals, demo, todo):
 <section id="offer"><div class="w"><h2>Start small. Each step has to earn the next.</h2><p>You can stop after any of them. Here is what each costs, and the most you can lose.</p>
 <div class="steps">
 <div class="step"><h3>Ticket X-ray</h3><div class="price">Free</div><div class="when">Five minutes, today</div>
-<ul><li>Your tickets sorted by what customers ask for</li><li>Which types an AI agent could answer</li><li>Estimated hours saved a month</li></ul>
+<ul><li>Your tickets sorted by what customers ask for</li><li>Which types a draft could answer</li><li>Estimated hours saved a month</li></ul>
 <div class="risk"><b>Most you can lose: nothing</b>No sign-up, no email address, no upload.</div></div>
 <div class="step y"><h3>Review</h3><div class="price">{e(site['review_price'])}</div><div class="when">One week</div>
-<ul><li>200 of your tickets checked by hand</li><li>Which topics to give your AI agent, and which to keep</li><li>A written plan and a 45-minute call</li></ul>
+<ul><li>200 of your tickets checked by hand</li><li>A corrected hours estimate</li><li>A written plan and a 45-minute call</li></ul>
 <div class="risk"><b>Most you can lose: {e(site['review_price'])}</b>{e(site['review_refund'])}</div></div>
-<div class="step"><h3>Setup and test</h3><div class="price">{e(site['pilot_after_review'])}</div><div class="when">More, over two weeks</div>
-<ul><li>Your policies written up so your AI agent answers from them</li><li>Legal, safety and personal data topics handed to your team</li><li>A test set from your own tickets, passed before going live</li></ul>
+<div class="step"><h3>Pilot</h3><div class="price">{e(site['pilot_after_review'])}</div><div class="when">More, over four weeks</div>
+<ul><li>An agent that drafts replies from your own policies</li><li>Your team approves, edits or rejects every draft</li><li>Hours saved, measured on your tickets</li></ul>
 <div class="risk"><b>Most you can lose: half</b>{e(site['pilot_promise'])}</div></div>
-<div class="step"><h3>Monthly care</h3><div class="price">{e(site['retainer_price'].replace(' a month', ''))}</div><div class="when">A month, optional</div>
-<ul><li>Tests rerun after every change</li><li>A review of what the agent got wrong, and the fix</li><li>A short report every month</li></ul>
+<div class="step"><h3>Monthly care</h3><div class="price">{e(site['retainer_price'].replace(' a month', ''))}</div><div class="when">A month, only after a pilot</div>
+<ul><li>A scorecard every month</li><li>Fixes for the types your team rejects most</li><li>Policy updates, retested first</li></ul>
 <div class="risk"><b>Most you can lose: one month</b>{e(site['care_promise'])}</div></div>
-</div>{"<p style=margin-top:20px><b>First clients pay less.</b> <a href=#founding>See the founding-client offer</a>.</p>" if founding(site) else ""}<p style="margin-top:20px"><a href="sample-review.html"><b>See what the {e(site['review_price'])} review looks like</b></a>, made for a fictional store.</p><p class="soft">This works with the AI agent in your helpdesk, such as Gorgias AI Agent. Its own fees are paid to the vendor. I am independent and take no commission.</p></div></section>
+</div>{"<p style=margin-top:20px><b>First clients pay less.</b> <a href=#founding>See the founding-client offer</a>.</p>" if founding(site) else ""}<p style="margin-top:20px"><a href="sample-review.html"><b>See what the {e(site['review_price'])} review looks like</b></a>, made for a fictional store.</p></div></section>
 {founding(site)}
-<section><div class="w two"><div><h2>The free X-ray shows what your tickets are made of</h2><p>Choose your helpdesk export and it sorts every ticket by what the customer asked for. You see which request types an AI agent could answer, and an estimate of the hours that would save.</p><p>This sample is a fictional store with generated tickets.</p><p style="margin-top:22px">{run}<a class="also" href="sample-xray.html">Read the sample report</a></p></div>
+<section><div class="w two"><div><h2>The free X-ray shows what your tickets are made of</h2><p>Choose your helpdesk export and it sorts every ticket by what the customer asked for. You see which request types a draft could answer, and an estimate of the hours that would save.</p><p>This sample is a fictional store with generated tickets.</p><p style="margin-top:22px">{run}<a class="also" href="sample-xray.html">Read the sample report</a></p></div>
 <div class="chart"><div class="big">{xray['hours_low']:.0f}–{xray['hours_high']:.0f}</div><div class="cap">hours a month, estimated, from {xray['per_month']:,.0f} tickets</div>{sample_chart(xray)}</div></div></section>
 </main>
 <div class="proof" style="margin-top:clamp(52px,7vw,100px)"><div class="w"><h2>Your tickets never leave your computer. Check it yourself.</h2><p>You do not know me, so the X-ray is built to need no trust at all.</p>
@@ -293,14 +292,12 @@ def build(site, xray, evals, demo, todo):
 <div><b>Read the code</b><span>It is one public file. At the very top, it tells your browser to block every connection. <a href="https://github.com/schenkh/my-first-blog/blob/master/docs/xray.html">See it on GitHub</a>.</span></div></div></div></div>
 <main>
 {video}
-<section><div class="w"><h2>It goes live one topic at a time</h2><p>Your AI agent only answers what it has proved it can answer.</p>
-<div class="plan"><div><b>First, write it down</b><span>Your return, delivery and refund rules become guidance your agent answers from. Anything unclear gets settled with you, not guessed.</span></div>
-<div><b>Then, test it</b><span>Real questions from your own tickets go through the agent in its test mode. I check every reply for wrong facts, wrong tone and missed handovers.</span></div>
-<div><b>Then, switch on one topic</b><span>Usually order tracking. The next topic goes live when the first one holds up with real customers.</span></div></div></div></section>
+<section><div class="w two"><div><h2>Nothing reaches a customer without your team</h2><p>Each ticket arrives sorted, with a reply already drafted from your own policies. The draft shows its sources, and automatic checks flag any figure that is not in them.</p><p>One click approves it. Edits and rejections are counted, so you can see where the drafts fall short.</p></div>
+<div class="shot crop" role="img" aria-label="A drafted reply with its automatic checks, sources and the Approve, Pass to a person and Reject buttons"></div></div></section>
 {tested}
 <section><div class="w"><h2>Who should not buy this</h2>
-<div class="fit"><div><h3>A good fit</h3><ul><li>A Shopify store with about 2,500 tickets a month or more</li><li>A helpdesk with its own AI agent, such as Gorgias</li><li>Written policies for returns, delivery and refunds</li></ul></div>
-<div class="n"><h3>Not worth it</h3><ul><li>Fewer than about 2,500 tickets a month: the fees would probably outweigh the time saved</li><li>You want every topic switched on at once, untested</li><li>Most of your support is by phone</li></ul></div></div></div></section>
+<div class="fit"><div><h3>A good fit</h3><ul><li>A Shopify store with about 2,500 tickets a month or more</li><li>Customers who write in English, Polish or Russian</li><li>Written policies for returns, delivery and refunds</li></ul></div>
+<div class="n"><h3>Not worth it</h3><ul><li>Fewer than about 2,500 tickets a month: the monthly care would cost more than the time it saves</li><li>You want replies sent with nobody checking them</li><li>Most of your support is by phone</li></ul></div></div></div></section>
 <section><div class="w"><h2>Questions a careful buyer asks</h2>{"".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in faq)}</div></section>
 </main>
 <div class="end"><div class="w"><h2>Start with your own numbers</h2><p>Run the X-ray on your own tickets. If the hours look worth having, book the review and I will check them by hand.</p><div class="acts">{run}{review}</div></div></div>
@@ -322,7 +319,7 @@ def main():
         sys.exit("not ready to publish:\n- " + "\n- ".join(todo))
     docs.mkdir(exist_ok=True)
     (docs / "index.html").write_text(build(site, xray, evals, demo, todo), encoding="utf-8")
-    truth, report = read(ROOT / "samples/review.json"), ROOT / "samples/external-agent-report.html"
+    truth, report = read(ROOT / "samples/review.json"), ROOT / f"samples/evals-{evals['engine'] if evals else 'rules'}.html"
     if not truth or not report.exists():
         sys.exit("error: samples/review.json or the sample test report is missing (./deliver.sh)")
     (docs / "sample-review.html").write_text(review_page(site, xray, truth), encoding="utf-8")

@@ -4,21 +4,23 @@ Tools behind a support automation offer for Shopify stores. All data is syntheti
 
 The offer, with prices and promises kept in `site.json`:
 
-1. **Ticket X-ray, free.** Runs in the store's browser and shows which request types an AI agent could answer.
+1. **Ticket X-ray, free.** Runs in the store's browser and shows which request types a draft could answer.
 2. **Review, $500.** 200 tickets checked by hand, a corrected estimate and a written plan.
-3. **Setup and test.** Set up the AI agent the store's helpdesk already sells (Gorgias AI Agent first), and make it pass a test set built from the store's own tickets.
-4. **Monthly care.** Rerun the tests after every change, fix what the agent got wrong, report.
+3. **Pilot.** An agent that sorts tickets and drafts replies from the store's own policies. The store's team approves every reply.
+4. **Monthly care.** A scorecard, fixes for the request types the team rejects most, and retested policy updates.
 
-The reply agent in this repository is a reference agent: it shows the testing method and is what the demo video and the published test results use. It is not what a client's customers talk to. Replies from a client's own AI agent are collected by hand and graded with `supportkit.evals.external`.
+The first three clients get founding prices, also in `site.json`.
+
+A store that would rather use the AI agent its helpdesk already sells can be tested with `supportkit.evals.external`, described below.
 
 | Step | Tool | Command |
 |---|---|---|
 | Free X-ray | Browser version, `docs/xray.html` | `python3 -m supportkit.site` |
 | Review | Ticket X-ray, with hand-checked labels | `python3 -m supportkit.xray export.csv --store "Shop name"` |
-| Setup and test | One folder per client: policies and test cases | `python3 -m supportkit.store new stores/acme --name "Acme"` |
-| Setup and test | Reference agent and approval screen | `python3 -m supportkit.web --engine claude` |
-| Setup and test | Grade the client's own AI agent | `python3 -m supportkit.evals.external grade --store stores/acme` |
-| Setup and test | 150 sample test cases and release gate | `python3 -m supportkit.evals.run --engine claude --judge` |
+| Pilot | One folder per client: policies and test cases | `python3 -m supportkit.store new stores/acme --name "Acme"` |
+| Pilot | Reply agent and approval screen | `python3 -m supportkit.web --engine claude` |
+| Optional | Grade a helpdesk's own AI agent | `python3 -m supportkit.evals.external grade --store stores/acme` |
+| Pilot | 150 sample test cases and release gate | `python3 -m supportkit.evals.run --engine claude --judge` |
 | Monthly care | Scorecard | `python3 -m supportkit.scorecard --month 2026-11` |
 | Sales page | Page, sample report and video | `./deliver.sh claude` |
 

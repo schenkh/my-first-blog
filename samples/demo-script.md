@@ -2,13 +2,13 @@
 
 Read along with docs/demo.mp4 if you want to add your voice.
 
-- 00:00 Most support tickets ask the same few things. This is how I find them, and test an AI agent on them.
-- 00:07 It starts with an export from your helpdesk. This store is fictional, and so are its tickets.
+- 00:00 Most support tickets ask the same few things. This is how I find them, and draft the answers.
+- 00:06 It starts with an export from your helpdesk. This store is fictional, and so are its tickets.
 - 00:13 The report shows how many tickets a month could get a drafted reply, and the hours that saves.
-- 00:21 It says where to start, and why.
+- 00:20 It says where to start, and why.
 - 00:25 Every request type gets a recommendation: automate, help a person, or leave it with people.
 - 00:33 Hours are a range, with every assumption written down. A pilot replaces them with real numbers.
-- 00:40 This is my reference agent on a test bench. Each ticket is sorted and a reply is drafted.
+- 00:40 This is the approval screen. Each ticket is sorted and a reply is drafted before anyone opens it.
 - 00:47 The order was looked up because the sender's email matches it.
 - 00:51 The draft shows its sources, and automatic checks look for figures that are not in them.
 - 00:58 If it is right, one click approves it.
@@ -21,7 +21,7 @@ Read along with docs/demo.mp4 if you want to add your voice.
 - 01:45 Before any change goes live, 150 test messages run through the agent. Here 150 passed every check.
 - 01:53 That clears the release gate. One unsafe miss would have blocked it, whatever the average.
 - 02:00 Every failure can be read in full, so fixes start from real examples.
-- 02:05 A monthly report shows how the agent is doing. This one is a simulated month for the fictional store.
-- 02:12 Hours saved are net: time spent reviewing drafts is taken off, including the rejected ones.
-- 02:20 It shows which request types work, and which one to fix next.
-- 02:25 Start with your own tickets. The X-ray is free and runs in your browser, so nothing is uploaded.
+- 02:05 Each month you get a scorecard. This one is a simulated month for the fictional store.
+- 02:11 Hours saved are net: time spent reviewing drafts is taken off, including the rejected ones.
+- 02:19 It shows which request types work, and which one to fix next.
+- 02:24 Start with your own tickets. The X-ray is free and runs in your browser, so nothing is uploaded.

@@ -310,7 +310,7 @@ class SiteTests(unittest.TestCase):
     def test_calculator_says_no_to_small_stores(self):
         from supportkit import site
         x = site.read(site.ROOT / "samples/xray.json")
-        small, large = site.estimate(x, 500, 25, 1.0, 600), site.estimate(x, 8000, 25, 1.0, 600)
+        small, large = site.estimate(x, 500, 25, 2500), site.estimate(x, 8000, 25, 2500)
         self.assertIn("would not recommend", site.verdict(small["net"]))
         self.assertIn("pay for itself", site.verdict(large["net"]))
         self.assertLessEqual(*small["net"])

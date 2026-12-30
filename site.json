@@ -2,19 +2,19 @@
   "name": "Victor Shchenkh",
   "booking_url": "",
   "results_note": "Repeat runs have scored between 148 and 150.",
-  "pilot_price": "$2,500",
-  "retainer_price": "$600 a month",
-  "pilot_promise": "Half to start. The second half is due only when your AI agent has passed its tests on your own tickets.",
-  "care_promise": "Cancel any time.",
+  "pilot_price": "$10,000",
+  "retainer_price": "$2,500 a month",
+  "pilot_promise": "Half to start. The second half is due at the end, and only if the agent has passed its tests on your own tickets.",
+  "care_promise": "Cancel any time. If a scorecard shows it costs more than it saves, I will tell you to stop.",
   "review_price": "$500",
-  "review_credit": "Credited in full against setup.",
+  "review_credit": "Credited in full against a pilot.",
   "review_refund": "Refunded in full if I find fewer than 20 hours a month to save.",
-  "pilot_after_review": "$2,000",
+  "pilot_after_review": "$9,500",
   "founding": {
     "places_left": 3,
     "places": 3,
     "review_price": "Free",
-    "setup_price": "$1,000",
+    "pilot_price": "$5,000",
     "min_tickets": "5,000"
   }
 }

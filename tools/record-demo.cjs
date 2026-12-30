@@ -53,7 +53,7 @@ const stamp = s => new Date(s * 1000).toISOString().slice(11, 23);
     page = await browser.newPage({ viewport: { width: 1440, height: 810 }, deviceScaleFactor: 4 / 3 });
 
     await page.goto(file('docs/sample-xray.html'));
-    await beat('Most support tickets ask the same few things. This is how I find them, and test an AI agent on them.');
+    await beat('Most support tickets ask the same few things. This is how I find them, and draft the answers.');
     await beat('It starts with an export from your helpdesk. This store is fictional, and so are its tickets.');
     await beat('The report shows how many tickets a month could get a drafted reply, and the hours that saves.');
     await scrollTo('Start with these'); await beat('It says where to start, and why.');
@@ -65,7 +65,7 @@ const stamp = s => new Date(s * 1000).toISOString().slice(11, 23);
     if (await page.evaluate(() => state.items.some(i => i.error))) throw new Error('a demo ticket has no draft, so the recording stopped');
     await openTicket('D-1');
     if (engine === 'rules') await beat('REHEARSAL: these drafts are saved replies, not AI. The final video uses the real agent.', 1);
-    await beat('This is my reference agent on a test bench. Each ticket is sorted and a reply is drafted.');
+    await beat('This is the approval screen. Each ticket is sorted and a reply is drafted before anyone opens it.');
     await beat('The order was looked up because the sender\'s email matches it.');
     await beat('The draft shows its sources, and automatic checks look for figures that are not in them.');
     await press('approved'); await beat('If it is right, one click approves it.');
@@ -90,7 +90,7 @@ const stamp = s => new Date(s * 1000).toISOString().slice(11, 23);
     await scrollTo('Cases that failed').catch(() => {}); await beat('Every failure can be read in full, so fixes start from real examples.');
 
     await page.goto(file('samples/scorecard.html'));
-    await beat('A monthly report shows how the agent is doing. This one is a simulated month for the fictional store.');
+    await beat('Each month you get a scorecard. This one is a simulated month for the fictional store.');
     await beat('Hours saved are net: time spent reviewing drafts is taken off, including the rejected ones.');
     await scrollTo('By request type'); await beat('It shows which request types work, and which one to fix next.', 1);
     await page.goto(file('docs/xray.html')); await beat('Start with your own tickets. The X-ray is free and runs in your browser, so nothing is uploaded.', 1);
