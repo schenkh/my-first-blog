@@ -9,5 +9,12 @@
   "review_price": "$500",
   "review_credit": "Credited in full against setup.",
   "review_refund": "Refunded in full if I find fewer than 20 hours a month to save.",
-  "pilot_after_review": "$2,000"
+  "pilot_after_review": "$2,000",
+  "founding": {
+    "places_left": 3,
+    "places": 3,
+    "review_price": "Free",
+    "setup_price": "$1,000",
+    "min_tickets": "5,000"
+  }
 }

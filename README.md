@@ -94,7 +94,7 @@ The 150 sample cases are 50 situations in three languages. 48 of them are delibe
 
 Request types, column names and assumptions come from the Python code, and the tests check that both versions give the same numbers. After changing `taxonomy.py` or `xray.py`, rebuild the page.
 
-The pages use the Space Grotesk typeface (SIL Open Font License), stored in `docs/` so that visitors' browsers contact no other site. The promises under each price are in `site.json`.
+The pages use the Space Grotesk typeface (SIL Open Font License), stored in `docs/` so that visitors' browsers contact no other site. The promises under each price are in `site.json`, and so is the founding-client offer: lower `places_left` each time a store signs, and at 0 the offer leaves the page.
 
 ## Auditing a real store
 

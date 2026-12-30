@@ -322,6 +322,8 @@ class SiteTests(unittest.TestCase):
         page = site.review_page(s, x, site.read(site.ROOT / "samples/review.json"))
         self.assertIn("fictional store", page)
         home = site.build(s, x, site.read(site.ROOT / "samples/evals-claude-code.json"), None, [])
+        self.assertIn("Founding clients", home)
+        self.assertNotIn("Founding clients", site.build({**s, "founding": {**s["founding"], "places_left": 0}}, x, None, None, []))
         for link in re.findall(r'href="([^"#:]+)"', home):
             self.assertTrue((site.ROOT / "docs" / link).exists(), link)
 

@@ -38,6 +38,7 @@ p{margin:0 0 14px;max-width:62ch}.soft{color:var(--soft)}
 .rcpt{background:#fff;width:100%;max-width:440px;padding:32px 30px 34px;font:15.5px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;display:flex;flex-direction:column;gap:13px;box-shadow:10px 12px 0 var(--ink)}
 .rcpt .c{text-align:center}.rcpt b.c{font-size:19px}.ln{display:flex;justify-content:space-between;gap:16px}.ln span:last-child{white-space:nowrap}.ln.t{font-weight:700;font-size:20px}.dash{border-top:2px dashed var(--ink)}
 .proof{background:var(--ink);color:#fff;padding:clamp(44px,6vw,80px) 0}.proof h2{max-width:22ch}.proof>.w>p{color:#d0d0cc;font-size:19px}
+.found{margin-top:clamp(52px,7vw,100px)}.found .ln{border-bottom:1px solid #555;padding:12px 0;font-size:20px}.found s{color:#b5b5b0;margin-right:8px}.found .ln b{color:var(--hi);font-size:24px}.found ul{margin:0;padding-left:20px;color:#d0d0cc}.found li{margin-bottom:6px}.btn.y{background:var(--hi);color:var(--ink);border-color:var(--hi)}a.btn.y:hover{background:#ffe84d}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:32px}.three div{border-top:3px solid var(--hi);padding:18px 26px 0 0}.three b{display:block;font-size:21px;margin-bottom:6px}.three span{color:#d0d0cc}
 section{padding:clamp(52px,7vw,100px) 0 0}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:30px;border:3px solid var(--ink)}
@@ -116,6 +117,23 @@ def estimate(x, tickets, hourly, fee, care):
 def verdict(net):
     return ("It would probably pay for itself." if net[0] > 0 else "At this size it would probably cost more than it saves. I would not recommend it."
             if net[1] < 0 else "It could go either way. The free X-ray on your real tickets will tell.")
+
+
+def founding(site):
+    """The first-clients deal. Set places_left to 0 in site.json and it leaves the page."""
+    f = site.get("founding") or {}
+    left = f.get("places_left", 0)
+    if left <= 0:
+        return ""
+    e, words = escape, {1: "one", 2: "two", 3: "three", 4: "four", 5: "five"}
+    total, open_ = words.get(f["places"], f["places"]), "All" if left == f["places"] else f"{left} of {f['places']}"
+    return f"""<div class="proof found" id="founding"><div class="w two"><div><h2>Founding clients: the first {total} stores pay less</h2>
+<p>I have no client results to show yet. So the first {total} stores get a much lower price, and in return I can publish what happened.</p>
+<p><b style="color:var(--hi)">{open_} {'places are' if left > 1 else 'place is'} open.</b></p><p>{booking(site, "Ask for a founding place", "btn y")}</p></div>
+<div><div class="ln"><span>Review</span><span><s>{e(site['review_price'])}</s> <b>{e(f['review_price'])}</b></span></div>
+<div class="ln"><span>Setup and test</span><span><s>{e(site['pilot_price'])}</s> <b>{e(f['setup_price'])}</b></span></div>
+<div class="ln"><span>Monthly care, optional</span><span>{e(site['retainer_price'])}</span></div>
+<h3 style="margin:26px 0 8px">What I ask in return</h3><ul><li>I may publish your results, good or bad, with your store's name</li><li>You will take a short call from a store that is considering this</li><li>About {e(f['min_tickets'])} support tickets a month or more, and an AI agent you already pay for or plan to</li></ul></div></div></div>"""
 
 
 def calculator(site, x):
@@ -226,7 +244,7 @@ def build(site, xray, evals, demo, todo):
            ("Will it answer my customers on its own?", "Only on the topics you allow. Your AI agent answers those directly. Everything else goes to your team, and so does anything about legal threats, injuries or personal data. We start with one topic and add the next when the first one works."),
            ("Which AI agents do you work with?", "Gorgias AI Agent first, because it lets you choose its topics, write its guidance, set topics it must hand over and test it before it goes live. Ask me about others. I am independent: I take no commission from any vendor, and their fees are paid to them, not to me."),
            ("What do you see of my data?", "For the X-ray, nothing. It runs in your browser and the page is built so that it cannot send your file anywhere. For the review, you choose 200 tickets and remove names before sending them. For setup, I work inside your helpdesk with a login you give me and can take away."),
-           ("Do you have client results to show?", "Not yet. This is new, and I would rather say so than show you invented numbers. It is why the first step is free, the second costs $500, and every figure on this page is marked as coming from a fictional store."),
+           ("Do you have client results to show?", "Not yet. This is new, and I would rather say so than show you invented numbers. It is why the first step is free, why every figure on this page is marked as coming from a fictional store, and why the first clients pay less."),
            ("Who will I work with?", f"With me, {e(site['name'])}. One person, from the first call to the monthly report.")]
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="{ICON}"><meta property="og:type" content="website"><meta property="og:title" content="How much of your support can AI safely handle?"><meta property="og:description" content="A free ticket X-ray that runs in your browser, then a {e(site['review_price'])} review checked by hand.">
@@ -254,7 +272,8 @@ def build(site, xray, evals, demo, todo):
 <div class="step"><h3>Monthly care</h3><div class="price">{e(site['retainer_price'].replace(' a month', ''))}</div><div class="when">A month, optional</div>
 <ul><li>Tests rerun after every change</li><li>A review of what the agent got wrong, and the fix</li><li>A short report every month</li></ul>
 <div class="risk"><b>Most you can lose: one month</b>{e(site['care_promise'])}</div></div>
-</div><p style="margin-top:20px"><a href="sample-review.html"><b>See what the {e(site['review_price'])} review looks like</b></a>, made for a fictional store.</p><p class="soft">This works with the AI agent in your helpdesk, such as Gorgias AI Agent. Its own fees are paid to the vendor. I am independent and take no commission.</p></div></section>
+</div>{"<p style=margin-top:20px><b>First clients pay less.</b> <a href=#founding>See the founding-client offer</a>.</p>" if founding(site) else ""}<p style="margin-top:20px"><a href="sample-review.html"><b>See what the {e(site['review_price'])} review looks like</b></a>, made for a fictional store.</p><p class="soft">This works with the AI agent in your helpdesk, such as Gorgias AI Agent. Its own fees are paid to the vendor. I am independent and take no commission.</p></div></section>
+{founding(site)}
 <section><div class="w two"><div><h2>The free X-ray shows what your tickets are made of</h2><p>Choose your helpdesk export and it sorts every ticket by what the customer asked for. You see which request types an AI agent could answer, and an estimate of the hours that would save.</p><p>This sample is a fictional store with generated tickets.</p><p style="margin-top:22px">{run}<a class="also" href="sample-xray.html">Read the sample report</a></p></div>
 <div class="chart"><div class="big">{xray['hours_low']:.0f}–{xray['hours_high']:.0f}</div><div class="cap">hours a month, estimated, from {xray['per_month']:,.0f} tickets</div>{sample_chart(xray)}</div></div></section>
 </main>
