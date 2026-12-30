@@ -1,6 +1,9 @@
-"""Ticket X-ray: helpdesk CSV in, top request types and estimated hours saved out.
+"""Ticket X-ray: helpdesk export in, top request types and estimated hours saved out.
 
     python -m supportkit.xray export.csv --store "Shop name" --out runs/xray
+    python -m supportkit.xray october.csv november.csv --since 2026-10-01
+
+Reads CSV files and Zendesk JSON exports. Several files are combined and repeated tickets counted once.
 
 Runs locally and sends nothing anywhere.
 """
@@ -18,16 +21,20 @@ from pathlib import Path
 from .report import bar, figures, page, table
 from .taxonomy import TYPES, classify, detect_language
 
-# Header names seen in Gorgias, Zendesk, Freshdesk and similar exports. Use --map for anything else.
+# Header names, lower case with underscores as spaces. Use --map for anything else. Checked on 2026-12-30 against
+# Gorgias  docs.gorgias.com/en-US/export-tickets-from-gorgias-404844
+# Zendesk  support.zendesk.com/hc/en-us/articles/4408886165402
+# Freshdesk lets the user pick the columns and does not publish the header names, so those are unconfirmed.
 ALIASES = {
     "id": ("ticket id", "id", "ticket number", "conversation id"),
-    "created": ("created at", "created", "created date", "created time", "creation date", "ticket created - date"),
+    "created": ("created at", "created", "created date", "created time", "creation date", "creation time", "ticket created - date"),
     "subject": ("subject", "ticket subject", "title"),
-    "body": ("message", "description", "body", "first message", "initial message", "ticket description"),
+    "body": ("message text", "message", "description", "body", "first message", "initial message", "ticket description"),
     "status": ("status", "ticket status"),
-    "channel": ("channel", "source", "via", "ticket channel"),
-    "minutes": ("handle time (min)", "handle time", "handle time (s)", "time spent", "agent work time (min)", "agent work time (s)"),
+    "channel": ("channel", "source", "via", "ticket channel", "initial channel"),
+    "minutes": ("ticket handle time", "handle time (min)", "handle time", "handle time (s)", "time spent", "agent work time (min)", "agent work time (s)"),
 }
+csv.field_size_limit(50_000_000)  # one cell can hold a whole conversation
 SKIP_STATUS = {"spam", "merged", "deleted", "trashed"}
 
 ASSUMPTIONS = {
@@ -38,8 +45,11 @@ ASSUMPTIONS = {
 }
 
 
+NO_UNIT = "handling times ignored because the unit is unclear"
+
+
 def map_columns(header, overrides=None):
-    found, lower = {}, {h.strip().lower(): h for h in header}
+    found, lower = {}, {h.strip().lower().replace("_", " "): h for h in header}
     for field, names in ALIASES.items():
         for name in names:
             if name in lower:
@@ -59,11 +69,18 @@ def map_columns(header, overrides=None):
 
 def parse_date(text, fmt=None):
     text = text.strip()
-    parsed = datetime.strptime(text, fmt) if fmt else datetime.fromisoformat(text.replace(" UTC", "+00:00"))
+    text = re.sub(r"\s+(?=[+-]\d\d:?\d\d$)", "", text.replace(" UTC", "+00:00"))
+    parsed = datetime.strptime(text, fmt) if fmt else datetime.fromisoformat(text)
     return parsed.replace(tzinfo=None)
 
 
-def parse_minutes(text, in_seconds):
+def time_unit(column):
+    """The unit a handling-time column names, or None. Seconds read as minutes would inflate the hours 60 times."""
+    found = re.search(r"\b(s|sec|seconds?|m|min|minutes?)\b", column.lower())
+    return found and ("seconds" if found[1].startswith("s") else "minutes")
+
+
+def parse_minutes(text, unit):
     text = (text or "").strip()
     if not text:
         return None
@@ -76,7 +93,7 @@ def parse_minutes(text, in_seconds):
         value = float(text.replace(",", "."))
     except ValueError:
         return None
-    return value / 60 if in_seconds else value
+    return {"seconds": value / 60, "minutes": value}.get(unit)
 
 
 def redact(text):
@@ -85,21 +102,45 @@ def redact(text):
     return re.sub(r"#?\b[A-Z]{0,4}-?\d{4,}\b", "[number]", text)
 
 
-def load(path, overrides=None, date_format=None):
+def json_rows(f):
+    """Zendesk's JSON export: one {"ticket": {...}} per line, or the same objects wrapped in {"tickets": [...]}."""
+    text = f.read()
+    try:
+        whole = json.loads(text)
+        items = whole["tickets"] if isinstance(whole, dict) and "tickets" in whole else whole if isinstance(whole, list) else [whole]
+    except ValueError:
+        items = [json.loads(line) for line in text.splitlines() if line.strip()]
+    for item in items:
+        t = item.get("ticket", item)
+        via = t.get("via")
+        yield {"id": str(t.get("id") or ""), "created": t.get("created_at"), "subject": t.get("subject") or t.get("raw_subject"),
+               "description": t.get("description"), "status": t.get("status"), "channel": via.get("channel") if isinstance(via, dict) else via}
+
+
+def read_rows(path):
+    """Header and rows of one export file."""
     with open(path, encoding="utf-8-sig", newline="") as f:
         sample = f.read(8192)
         f.seek(0)
+        if sample.lstrip()[:1] in ("{", "["):
+            return ["id", "created", "subject", "description", "status", "channel"], list(json_rows(f))
         first_line = sample.splitlines()[0] if sample else ""
-        delimiter = max(",;\t", key=first_line.count)
-        reader = csv.DictReader(f, delimiter=delimiter)
-        cols = map_columns(reader.fieldnames or [], overrides)
-        in_seconds = "(s)" in cols.get("minutes", "").lower() or "second" in cols.get("minutes", "").lower()
-        tickets, skipped, seen = [], Counter(), set()
-        for n, row in enumerate(reader, start=2):
+        reader = csv.DictReader(f, delimiter=max(",;\t", key=first_line.count))
+        return reader.fieldnames or [], list(reader)
+
+
+def load(paths, overrides=None, date_format=None, unit=None, since=None, until=None):
+    """Tickets from one or more exports. since and until are dates; both days are included."""
+    tickets, skipped, seen, unread = [], Counter(), set(), ""
+    for path in [paths] if isinstance(paths, (str, Path)) else paths:
+        header, rows = read_rows(path)
+        cols = map_columns(header, overrides)
+        file_unit = unit or time_unit(cols.get("minutes", ""))
+        for n, row in enumerate(rows, start=2):
             get = lambda field: (row.get(cols.get(field, "")) or "").strip()
-            tid = get("id") or f"row-{n}"
+            tid = get("id") or f"{path}-row-{n}"
             if tid in seen:
-                skipped["duplicate ID"] += 1
+                skipped["repeated rows for the same ticket"] += 1
                 continue
             seen.add(tid)
             if get("status").lower() in SKIP_STATUS:
@@ -112,11 +153,17 @@ def load(path, overrides=None, date_format=None):
                 created = parse_date(get("created"), date_format)
             except ValueError:
                 skipped["unreadable date"] += 1
+                unread = get("created")
                 continue
+            if (since and created.date() < since) or (until and created.date() > until):
+                skipped["outside the chosen dates"] += 1
+                continue
+            if get("minutes") and parse_minutes(get("minutes"), file_unit) is None:
+                skipped[NO_UNIT] += 1
             tickets.append({"id": tid, "created": created, "subject": get("subject"), "body": get("body"),
-                            "channel": get("channel"), "minutes": parse_minutes(get("minutes"), in_seconds)})
+                            "channel": get("channel"), "minutes": parse_minutes(get("minutes"), file_unit)})
     if not tickets:
-        raise ValueError(f"no usable tickets. Skipped: {dict(skipped)}. If dates were unreadable, pass --date-format")
+        raise ValueError(f"no usable tickets. Skipped: {dict(skipped)}." + (f" Dates look like '{unread}': pass --date-format" if unread else ""))
     return tickets, skipped
 
 
@@ -155,7 +202,7 @@ def analyse(tickets, skipped=None, labels=None, assumptions=ASSUMPTIONS, hourly_
             "per_month": len(tickets) / months, "rows": rows, "hours_low": total("hours_low"), "hours_high": total("hours_high"),
             "automate_share": sum(r["share"] for r in rows if r["fit"] == "automate"), "hourly_cost": hourly_cost,
             "languages": dict(Counter(t["language"] for t in tickets).most_common()), "skipped": dict(skipped or {}),
-            "check": check, "other_words": words.most_common(8), "assumptions": assumptions}
+            "with_message": sum(bool(t["body"]) for t in tickets) / len(tickets), "check": check, "other_words": words.most_common(8), "assumptions": assumptions}
 
 
 FIT_LABEL = {"automate": "Automate", "assist": "Draft helps", "human": "Keep with a person"}
@@ -210,8 +257,11 @@ def render(r, store, synthetic=False):
         body.append(f"<p>{other['share']:.1%} of tickets matched no known type" + (f". Common words in them: {words}." if words else ".") + "</p>")
     names = {"en": "English", "pl": "Polish", "ru": "Russian"}
     body.append("<p>Languages: " + ", ".join(f"{names[k]} {v / r['tickets']:.0%}" for k, v in r["languages"].items()) + ".</p>")
-    if r["skipped"]:
-        body.append("<p>Left out: " + ", ".join(f"{v:,} {e(k)}" for k, v in r["skipped"].items()) + ".</p>")
+    if r["with_message"] < 0.5:
+        body.append('<p class="bad">Most tickets in this export have only a subject line, no message, so the sorting is less certain.</p>')
+    left_out = [f"{v:,} {e(k)}" for k, v in r["skipped"].items() if k != NO_UNIT]
+    if left_out:
+        body.append("<p>Left out: " + ", ".join(left_out) + ".</p>")
     if r["days"] < 28:
         body.append(f'<p class="bad">The export covers only {r["days"]} days, so monthly figures are rough.</p>')
     return page(f"Ticket X-ray: {store}", "".join(body))
@@ -238,17 +288,21 @@ def read_labels(path):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("csv")
+    p.add_argument("files", nargs="+", help="CSV or Zendesk JSON")
     p.add_argument("--store", default="Your store")
     p.add_argument("--out", default="runs/xray")
     p.add_argument("--map", nargs="*", default=[], metavar="FIELD=COLUMN")
     p.add_argument("--date-format", help="for dates that are not ISO, e.g. %%d/%%m/%%Y")
+    p.add_argument("--time-unit", choices=["seconds", "minutes"], help="when the handling-time column does not say")
+    day = lambda s: datetime.strptime(s, "%Y-%m-%d").date()
+    p.add_argument("--since", type=day, metavar="YYYY-MM-DD", help="leave out tickets created before this day")
+    p.add_argument("--until", type=day, metavar="YYYY-MM-DD", help="leave out tickets created after this day")
     p.add_argument("--labels", help="hand-checked sample (id,type) to measure sorting accuracy")
     p.add_argument("--hourly-cost", type=float, help="loaded support cost per hour in USD")
     p.add_argument("--synthetic", action="store_true", help="mark the report as a sample")
     args = p.parse_args(argv)
     try:
-        tickets, skipped = load(args.csv, dict(m.split("=", 1) for m in args.map), args.date_format)
+        tickets, skipped = load(args.files, dict(m.split("=", 1) for m in args.map), args.date_format, args.time_unit, args.since, args.until)
         result = analyse(tickets, skipped, read_labels(args.labels) if args.labels else None, hourly_cost=args.hourly_cost)
     except (ValueError, OSError) as err:
         sys.exit(f"error: {err}")
@@ -258,6 +312,10 @@ def main(argv=None):
     (out / "summary.json").write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
     write_sample(tickets, out / "to-label.csv")
     print(f"{result['tickets']:,} tickets, {result['hours_low']:.0f}-{result['hours_high']:.0f} hours saved a month")
+    if skipped[NO_UNIT]:
+        print(f"note: {skipped[NO_UNIT]:,} {NO_UNIT}. Ask the client, then pass --time-unit seconds or minutes.")
+    if result["with_message"] < 0.5:
+        print("note: most tickets have no message text. See 'Which export to ask for' in the README.")
     print(f"wrote {out}/report.html, summary.json and to-label.csv (contains ticket text)")
 
 

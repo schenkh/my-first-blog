@@ -57,7 +57,24 @@ The 150 sample cases are 50 situations in three languages. 48 of them are delibe
 
 ## Auditing a real store
 
-The X-ray runs on your computer and sends nothing anywhere. It knows common Gorgias, Zendesk and Freshdesk column names; use `--map` and `--date-format` for others.
+The X-ray runs on your computer and sends nothing anywhere. Use `--map` and `--date-format` for column names and dates it does not recognise.
+
+### Which export to ask for
+
+| Helpdesk | Ask for | Know before you ask |
+|---|---|---|
+| Gorgias | Analytics, open a metric, Export, "Export with message content" | Covers 30 days at most, so ask for three exports for three months. The ordinary view export has no messages. Owner, admin or lead only. |
+| Zendesk | Admin Center, Account, Tools, Reports, JSON export of tickets | The CSV has no messages. The account owner must first ask Zendesk to turn exports on, so start early. Not on Team plans. |
+| Freshdesk | Tickets, Export, CSV, and tick Description under "Show multiline text fields" | Archived tickets are missing. Admin or Supervisor only. Column names are not published. |
+
+Sources: [Gorgias](https://docs.gorgias.com/en-US/export-tickets-from-gorgias-404844), [Zendesk](https://support.zendesk.com/hc/en-us/articles/4408886165402), [Freshdesk](https://support.freshdesk.com/support/solutions/articles/225158), read on 2026-12-30. The X-ray has been tested on files made to match these pages, not yet on a real export.
+
+- Pass several files at once: `python3 -m supportkit.xray october.csv november.csv december.csv`. Each ticket is counted once.
+- Zendesk picks tickets by last update, so old tickets slip in. Set the period with `--since 2026-10-01`.
+- Gorgias does not say whether handle time is in seconds or minutes. The X-ray ignores it until you ask the client and pass `--time-unit`.
+- Gorgias does not say how it lays out a conversation in the "Message text" column. Look at the first file before trusting the sorting.
+
+### Steps
 
 1. Run it once. It writes `report.html`, `summary.json` and `to-label.csv`.
 2. Correct the `type` column in `to-label.csv` by hand (200 tickets).

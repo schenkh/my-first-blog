@@ -44,6 +44,46 @@ class XrayTests(unittest.TestCase):
         self.assertEqual([t["id"] for t in tickets], ["1"])
         self.assertEqual(sum(skipped.values()), 3)
 
+    def write(self, folder, name, text):
+        path = Path(folder) / name
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def test_gorgias_message_export(self):
+        head = "Ticket ID,Initial channel,Subject,Creation date,Ticket handle time,Message text\n"
+        with tempfile.TemporaryDirectory() as d:
+            a = self.write(d, "a.csv", head + "1,email,Hi,2026-10-02 10:00:00,300,Where is my order?\n1,email,Hi,2026-10-02 10:00:00,300,It is on its way\n")
+            b = self.write(d, "b.csv", head + "1,email,Hi,2026-10-02 10:00:00,300,Where is my order?\n2,chat,Hi,2026-11-02 10:00:00,300,Refund\n")
+            tickets, skipped = xray.load([a, b])
+            self.assertEqual([(t["id"], t["body"], t["channel"], t["minutes"]) for t in tickets],
+                             [("1", "Where is my order?", "email", None), ("2", "Refund", "chat", None)])
+            self.assertEqual(skipped[xray.NO_UNIT], 2)
+            self.assertEqual(xray.load([a, b], unit="seconds")[0][0]["minutes"], 5)
+
+    def test_zendesk_csv_has_subjects_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = self.write(d, "z.csv", "ID,Requester,Subject,Status,Via,Created at,Resolution time\n7,Ann,Where is my order,Solved,Mail,2026-10-02 10:00:00 +0200,30\n")
+            tickets, _ = xray.load(path)
+            self.assertIsNone(tickets[0]["minutes"])  # resolution time is waiting, not work
+            self.assertIn("only a subject line", xray.render(xray.analyse(tickets), "S"))
+
+    def test_zendesk_json(self):
+        ticket = lambda i, day, **kw: {"ticket": {"id": i, "created_at": day + "T10:00:00Z", "subject": "Hi", "description": "Where is my order?", "status": "solved", "via": {"channel": "email"}, **kw}}
+        items = [ticket(1, "2026-03-01"), ticket(2, "2026-10-01"), ticket(3, "2026-10-31"), ticket(4, "2026-10-05", status="deleted"), ticket(5, "2026-11-01")]
+        from datetime import date
+        with tempfile.TemporaryDirectory() as d:
+            lines = self.write(d, "a.json", "\n".join(map(json.dumps, items)))
+            wrapped = self.write(d, "b.json", json.dumps({"tickets": items}))
+            for path in (lines, wrapped):
+                tickets, skipped = xray.load(path, since=date(2026, 10, 1), until=date(2026, 10, 31))
+                self.assertEqual([(t["id"], t["body"], t["channel"]) for t in tickets], [(i, "Where is my order?", "email") for i in "23"])
+                self.assertEqual(skipped["outside the chosen dates"], 2)
+
+    def test_very_long_messages_load(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = self.write(d, "t.csv", "id,created at,subject,body\n1,2026-10-02,Hi," + "x" * 200_000 + "\n")
+            self.assertEqual(len(xray.load(path)[0][0]["body"]), 200_000)
+
     def test_missing_columns_explain_the_fix(self):
         with self.assertRaisesRegex(ValueError, "--map"):
             self.load("a,b\n1,2\n")
