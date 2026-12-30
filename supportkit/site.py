@@ -36,9 +36,9 @@ p{margin:0 0 14px;max-width:62ch}.soft{color:var(--soft)}
 .acts{display:flex;flex-wrap:wrap;gap:14px}.say small{display:block;margin-top:22px;color:var(--soft);font-size:15px}
 .shown{background:var(--hi);padding:56px max(4vw,18px) 64px;display:flex;align-items:center;justify-content:center}
 .rcpt{background:#fff;width:100%;max-width:440px;padding:32px 30px 34px;font:15.5px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;display:flex;flex-direction:column;gap:13px;box-shadow:10px 12px 0 var(--ink)}
-.rcpt .c{text-align:center}.rcpt b.c{font-size:19px}.ln{display:flex;justify-content:space-between;gap:16px}.ln span:last-child{white-space:nowrap}.ln.t{font-weight:700;font-size:20px}.dash{border-top:2px dashed var(--ink)}
+.rcpt .c{text-align:center}.rcpt b.c{font-size:19px}.ln{display:flex;justify-content:space-between;gap:16px}.ln>:last-child{white-space:nowrap;flex:none}.ln.t{font-weight:700;font-size:20px}.dash{border-top:2px dashed var(--ink)}
 .proof{background:var(--ink);color:#fff;padding:clamp(44px,6vw,80px) 0}.proof h2{max-width:22ch}.proof>.w>p{color:#d0d0cc;font-size:19px}
-.found{margin-top:clamp(52px,7vw,100px)}.found .ln{border-bottom:1px solid #555;padding:12px 0;font-size:20px}.found s{color:#b5b5b0;margin-right:8px}.found .ln b{color:var(--hi);font-size:24px}.found ul{margin:0;padding-left:20px;color:#d0d0cc}.found li{margin-bottom:6px}.btn.y{background:var(--hi);color:var(--ink);border-color:var(--hi)}a.btn.y:hover{background:#ffe84d}
+.found{background:var(--hi);margin-top:clamp(52px,7vw,100px);padding:clamp(44px,6vw,80px) 0}.found h2{max-width:22ch}.found p{font-size:19px}.found .card{background:#fff;padding:26px 30px 28px;box-shadow:10px 12px 0 var(--ink)}.found .ln{border-bottom:1px solid var(--ink);padding:12px 0;font-size:20px;align-items:baseline}.found s{color:var(--soft);margin-right:8px}.found .ln b{font-size:26px}.found ul{margin:0;padding-left:20px}.found li{margin-bottom:6px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:32px}.three div{border-top:3px solid var(--hi);padding:18px 26px 0 0}.three b{display:block;font-size:21px;margin-bottom:6px}.three span{color:#d0d0cc}
 section{padding:clamp(52px,7vw,100px) 0 0}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:30px;border:3px solid var(--ink)}
@@ -127,10 +127,10 @@ def founding(site):
         return ""
     e, words = escape, {1: "one", 2: "two", 3: "three", 4: "four", 5: "five"}
     total, open_ = words.get(f["places"], f["places"]), "All" if left == f["places"] else f"{left} of {f['places']}"
-    return f"""<div class="proof found" id="founding"><div class="w two"><div><h2>Founding clients: the first {total} stores pay less</h2>
+    return f"""<div class="found" id="founding"><div class="w two"><div><h2>Founding clients: the first {total} stores pay less</h2>
 <p>I have no client results to show yet. So the first {total} stores get a much lower price, and in return I can publish what happened.</p>
-<p><b style="color:var(--hi)">{open_} {'places are' if left > 1 else 'place is'} open.</b></p><p>{booking(site, "Ask for a founding place", "btn y")}</p></div>
-<div><div class="ln"><span>Review</span><span><s>{e(site['review_price'])}</s> <b>{e(f['review_price'])}</b></span></div>
+<p><b>{open_} {'places are' if left > 1 else 'place is'} open.</b></p><p>{booking(site, "Ask for a founding place")}</p></div>
+<div class="card"><div class="ln"><span>Review</span><span><s>{e(site['review_price'])}</s> <b>{e(f['review_price'])}</b></span></div>
 <div class="ln"><span>Setup and test</span><span><s>{e(site['pilot_price'])}</s> <b>{e(f['setup_price'])}</b></span></div>
 <div class="ln"><span>Monthly care, optional</span><span>{e(site['retainer_price'])}</span></div>
 <h3 style="margin:26px 0 8px">What I ask in return</h3><ul><li>I may publish your results, good or bad, with your store's name</li><li>You will take a short call from a store that is considering this</li><li>About {e(f['min_tickets'])} support tickets a month or more, and an AI agent you already pay for or plan to</li></ul></div></div></div>"""
