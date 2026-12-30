@@ -11,7 +11,7 @@ The offer, with prices and promises kept in `site.json`:
 
 The first three clients get founding prices, also in `site.json`.
 
-A store that would rather use the AI agent its helpdesk already sells can be tested with `supportkit.evals.external`, described below.
+Stores whose helpdesk already answers with its own AI agent are offered a check-up at the review's price: their agent is tested on their own tickets with `supportkit.evals.external`, described below.
 
 | Step | Tool | Command |
 |---|---|---|

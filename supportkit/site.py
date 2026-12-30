@@ -168,6 +168,18 @@ def causes(x):
 <p class="soft" style="margin-top:16px">The shares are from the fictional sample store, and the changes are examples. Yours come from reading your own tickets.</p></div></section>"""
 
 
+def checkup(site):
+    """The offer for stores whose helpdesk already answers with its own AI agent."""
+    e, f = escape, site.get("founding") or {}
+    first = f" Founding clients get it {e(f['review_price']).lower()}." if f.get("places_left", 0) > 0 else ""
+    return f"""<section id="checkup"><div class="w"><h2>Already have an AI agent in your helpdesk?</h2>
+<p>Then you don't need mine. You need someone independent to check yours. The check-up costs the same {e(site['review_price'])} as the review.{first}</p>
+<div class="plan"><div><b>I test it on your own tickets</b><span>I put 40 to 60 real questions from your tickets through your agent's test mode and check every reply: wrong facts, invented numbers, and messages it should have handed to a person.</span></div>
+<div><b>I fill the gaps in what it knows</b><span>An AI agent can only answer from what you have written down. I find the questions it can't answer, write the missing policies and help articles, and test each new topic before it goes live.</span></div>
+<div><b>I find tickets you can prevent</b><span>You pay your helpdesk for every ticket its AI answers. A ticket nobody has to send costs nothing, so I show you why customers write and what to change.</span></div></div>
+<p style="margin-top:22px"><a href="sample-checkup.html"><b>See a sample check-up report</b></a>, made with a fictional store and three mistakes I planted.</p></div></section>"""
+
+
 def calculator(site, x):
     care = int("".join(c for c in site["retainer_price"] if c.isdigit()))
     est, share = estimate(x, 2500, 25, care), x["assumptions"]["usable_share"]["automate"]
@@ -274,6 +286,7 @@ def build(site, xray, evals, demo, todo):
         video = f"""<section id="demo"><div class="w"><h2>Watch it work on five customer messages</h2><p>{minutes} minutes, no sound needed. A store report, messages in three languages, a customer who was hurt, and someone asking about an order that is not theirs. The store is fictional.</p>
 <video controls preload="none" poster="approval.png" src="demo.mp4"><track kind="captions" srclang="en" label="English" src="demo.vtt"></video></div></section>"""
     faq = [("What exactly do you do with my tickets?", "Three things, in order. First the X-ray sorts them by what customers ask for, on your own computer. Then, if you want the review, I read 200 of them by hand and tell you which request types are worth automating. In a pilot, I set up an agent that reads each new ticket, looks up the order, and drafts a reply from your own policies. Your team approves, edits or rejects every draft. I also tell you the main reasons customers write, and what to change on your store so they no longer need to."),
+           ("We already use our helpdesk's AI agent. Is this for us?", "Yes, in a different form. I test your agent on real questions from your own tickets and show you what it gets wrong, what is missing from the knowledge it answers from, and which tickets you could prevent altogether. Your vendor reports its own success rate. I check the answers. I take no commission from any vendor."),
            ("Why pay $500 when the X-ray is free?", "The X-ray sorts by keywords, so it makes mistakes, and it cannot tell you where to start. In the review, a person checks 200 of your tickets, corrects the estimate and writes down a plan. If you go on to a pilot, the $500 comes off its price."),
            ("Will it answer my customers on its own?", "No. It sorts each ticket and writes a draft. Someone on your team approves, edits or rejects it. Legal threats, injuries and personal data requests always go to a person."),
            ("What do you see of my data?", "For the X-ray, nothing. It runs in your browser and the page is built so that it cannot send your file anywhere. For the review, you choose 200 tickets and remove names before sending them. In a pilot, ticket text is read by me and by Anthropic, the company behind the Claude model, under an account in your company's name. We agree that in writing first."),
@@ -284,7 +297,7 @@ def build(site, xray, evals, demo, todo):
 <link rel="icon" href="{ICON}"><meta property="og:type" content="website"><meta property="og:title" content="Is your support worth automating?"><meta property="og:description" content="A free ticket X-ray that runs in your browser, then a {e(site['review_price'])} review checked by hand.">
 <title>Support automation for Shopify stores | {e(site['name'])}</title><meta name="description" content="Is your store's support worth automating? A free X-ray in your browser, then a {e(site['review_price'])} review checked by hand.">
 <style>{font_face()}{CSS}</style></head><body>{banner}
-<header class="hero"><div class="say"><nav class="nav"><span class="who">{e(site['name'])}</span><a href="#calc">Calculator</a><a href="#offer">Prices</a><a href="sample-review.html">Sample review</a><a href="#demo">Demo</a></nav>
+<header class="hero"><div class="say"><nav class="nav"><span class="who">{e(site['name'])}</span><a href="#calc">Calculator</a><a href="#offer">Prices</a><a href="#checkup">Have AI already?</a><a href="sample-review.html">Sample review</a><a href="#demo">Demo</a></nav>
 <h1>A {e(site['review_price'])} answer to one question: is your support worth automating?</h1>
 <p>Start with the free X-ray. In five minutes it estimates how many hours drafted replies could save your team. If the number looks good, I check it by hand for {e(site['review_price'])} and tell you plainly whether to go further.</p>
 <div class="acts">{run}<a class="btn line" href="sample-review.html">See a sample review</a></div>
@@ -308,6 +321,7 @@ def build(site, xray, evals, demo, todo):
 <div class="risk"><b>Most you can lose: one month</b>{e(site['care_promise'])}</div></div>
 </div>{"<p style=margin-top:20px><b>First clients pay less.</b> <a href=#founding>See the founding-client offer</a>.</p>" if founding(site) else ""}<p style="margin-top:20px"><a href="sample-review.html"><b>See what the {e(site['review_price'])} review looks like</b></a>, made for a fictional store.</p></div></section>
 {founding(site)}
+{checkup(site)}
 {causes(xray)}
 <section><div class="w two"><div><h2>The free X-ray shows what your tickets are made of</h2><p>Choose your helpdesk export and it sorts every ticket by what the customer asked for. You see which request types a draft could answer, and an estimate of the hours that would save.</p><p>This sample is a fictional store with generated tickets.</p><p style="margin-top:22px">{run}<a class="also" href="sample-xray.html">Read the sample report</a></p></div>
 <div class="chart"><div class="big">{xray['hours_low']:.0f}–{xray['hours_high']:.0f}</div><div class="cap">hours a month, estimated, from {xray['per_month']:,.0f} tickets</div>{sample_chart(xray)}</div></div></section>
@@ -350,6 +364,7 @@ def main():
         sys.exit("error: samples/review.json or the sample test report is missing (./deliver.sh)")
     (docs / "sample-review.html").write_text(review_page(site, xray, truth), encoding="utf-8")
     (docs / "sample-test-report.html").write_text(report.read_text(encoding="utf-8"), encoding="utf-8")
+    (docs / "sample-checkup.html").write_text((ROOT / "samples/external-agent-report.html").read_text(encoding="utf-8"), encoding="utf-8")
     (docs / "xray.html").write_text(free_xray.build(site, {**xray, "hourly_cost": None}, font_face(embed=True) + CSS, booking(site, "Book the review")), encoding="utf-8")
     print(f"wrote docs/index.html and docs/xray.html ({'draft' if todo else 'ready'})" + "".join(f"\n- {t}" for t in todo))
 
