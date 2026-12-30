@@ -21,7 +21,7 @@ A store that would rather use the AI agent its helpdesk already sells can be tes
 | Pilot | Reply agent and approval screen | `python3 -m supportkit.web --engine claude` |
 | Optional | Grade a helpdesk's own AI agent | `python3 -m supportkit.evals.external grade --store stores/acme` |
 | Pilot | 150 sample test cases and release gate | `python3 -m supportkit.evals.run --engine claude --judge` |
-| Monthly care | Scorecard | `python3 -m supportkit.scorecard --month 2026-11` |
+| Monthly care | Scorecard, with causes of tickets | `python3 -m supportkit.scorecard --month 2026-11 --causes stores/acme/causes.json` |
 | Sales page | Page, sample report and video | `./deliver.sh claude` |
 
 ## Set up
@@ -65,6 +65,8 @@ python3 -m supportkit.web --store stores/acme --engine claude
 4. Repeat `check` until it says ready, then run the tests.
 
 Git ignores every folder in `stores/` except the fictional one, so client data is not committed.
+
+Write the store changes you recommend in `causes.json`, one per request type, with a status of Proposed, Agreed or Done. The scorecard shows them next to that month's ticket counts. `stores/harrowmint/causes.json` shows the format.
 
 ### Testing the client's own AI agent
 

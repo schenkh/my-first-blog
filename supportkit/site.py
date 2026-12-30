@@ -155,12 +155,7 @@ def hero_founding(site):
             '<a href="#founding">See the offer</a>.</p>')
 
 
-FIXES = {"order_status": "Put the tracking link and the expected date in the dispatch email and on the order page.",
-         "return_request": "State the return terms on the product page, and link the returns form from the delivery email.",
-         "product_question": "Add care and size details to the product pages that customers keep asking about.",
-         "shipping_info": "Show delivery costs and countries before checkout, not only at the last step.",
-         "refund_status": "Email the customer when a return arrives and again when the refund is sent.",
-         "discount_code": "Show the code's conditions where it is entered, so a refusal explains itself."}
+FIXES = {k: v["change"] for k, v in json.loads((ROOT / "stores/harrowmint/causes.json").read_text(encoding="utf-8")).items()}
 
 
 def causes(x):

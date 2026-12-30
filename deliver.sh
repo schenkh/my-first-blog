@@ -24,7 +24,7 @@ cp "runs/evals/harrowmint/$engine/summary.json" "samples/evals-$engine.json"
 
 "$PYTHON" -m supportkit.simulate --engine "$engine"
 "$PYTHON" -m supportkit.scorecard --log runs/simulated-log.jsonl --month 2026-11 --xray runs/xray/summary.json \
-  --evals "runs/evals/harrowmint/$engine/summary.json" --simulated --out samples/scorecard.html
+  --evals "runs/evals/harrowmint/$engine/summary.json" --causes stores/harrowmint/causes.json --simulated --out samples/scorecard.html
 
 "$PYTHON" -m supportkit.site  # the video shows docs/xray.html
 node tools/capture.cjs "$engine" &

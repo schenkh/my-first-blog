@@ -1,0 +1,26 @@
+{
+ "order_status": {
+  "change": "Put the tracking link and the expected date in the dispatch email and on the order page.",
+  "status": "Proposed"
+ },
+ "return_request": {
+  "change": "State the return terms on the product page, and link the returns form from the delivery email.",
+  "status": "Proposed"
+ },
+ "product_question": {
+  "change": "Add care and size details to the product pages that customers keep asking about.",
+  "status": "Proposed"
+ },
+ "shipping_info": {
+  "change": "Show delivery costs and countries before checkout, not only at the last step.",
+  "status": "Proposed"
+ },
+ "refund_status": {
+  "change": "Email the customer when a return arrives and again when the refund is sent.",
+  "status": "Proposed"
+ },
+ "discount_code": {
+  "change": "Show the code's conditions where it is entered, so a refusal explains itself.",
+  "status": "Proposed"
+ }
+}

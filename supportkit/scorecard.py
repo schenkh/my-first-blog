@@ -39,7 +39,8 @@ def score(events, month, minutes_by_type=None):
             "flagged": sum(d["flags"] > 0 for d in drafts.values()), "cost": None if None in costs else sum(costs)}
 
 
-def render(s, store, evals=None, simulated=False, measured=False):
+def render(s, store, evals=None, simulated=False, measured=False, causes=None):
+    """causes: request type -> {"change": what to change on the store, "status": Proposed, Agreed or Done}."""
     pct = lambda a, b: f"{a / b:.0%}" if b else "–"
     c = lambda k: s["counts"].get(k, 0)
     body = [f"<h1>{escape(store)}: support agent, {s['month']}</h1>"]
@@ -67,6 +68,12 @@ def render(s, store, evals=None, simulated=False, measured=False):
         k, v = max(weak, key=lambda kv: kv[1].get("rejected", 0) / sum(kv[1].values()))
         if v.get("rejected"):
             body.append(f"<h2>Work on next</h2><p>{TYPES[k].name}: {pct(v['rejected'], sum(v.values()))} of drafts were rejected, the highest share of any type.</p>")
+    asked = [(k, v) for k, v in rows if TYPES[k].fit != "human"][:5]
+    if causes is not None and asked:
+        note = lambda k: causes.get(k, {})
+        body.append("<h2>Why customers wrote, and what would prevent it</h2><p>A drafted reply saves minutes. A ticket nobody has to send saves all of them.</p>")
+        body.append(table([("Why they wrote", 0), ("Tickets", 1), ("Share", 1), ("Change to your store", 0), ("Status", 0)],
+                          [[TYPES[k].name, f"{sum(v.values()):,}", pct(sum(v.values()), s["volume"]), escape(note(k).get("change", "No recommendation yet")), escape(note(k).get("status", ""))] for k, v in asked]))
     body.append("<h2>How hours saved is counted</h2><p>Usual handling time for each draft that was used, minus the time spent reviewing every draft, including rejected ones. "
                 + ("Handling times come from the ticket X-ray." if measured else f"Handling time is assumed to be {DEFAULT_MINUTES:g} minutes, because no X-ray was supplied.") + "</p>")
     if s["cost"]:
@@ -83,20 +90,21 @@ def main(argv=None):
     p.add_argument("--store", default="Harrowmint")
     p.add_argument("--xray", help="X-ray summary.json, for real handling times")
     p.add_argument("--evals", help="eval summary.json")
+    p.add_argument("--causes", help="causes.json from the store folder: the store changes recommended for each request type")
     p.add_argument("--simulated", action="store_true")
     p.add_argument("--out", default="runs/scorecard.html")
     args = p.parse_args(argv)
     read = lambda path: json.loads(Path(path).read_text(encoding="utf-8")) if path else None
     try:
-        events, xray, evals = log.read(args.log), read(args.xray), read(args.evals)
-    except OSError as err:
+        events, xray, evals, causes = log.read(args.log), read(args.xray), read(args.evals), read(args.causes)
+    except (OSError, ValueError) as err:
         sys.exit(f"error: {err}")
     result = score(events, args.month, {r["type"]: r["minutes"] for r in xray["rows"]} if xray else None)
     if not result["volume"]:
         sys.exit(f"error: the log has no drafts for {args.month}")
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(render(result, args.store, evals, args.simulated, bool(xray)), encoding="utf-8")
+    out.write_text(render(result, args.store, evals, args.simulated, bool(xray), causes), encoding="utf-8")
     print(f"{result['volume']:,} tickets, {result['used']:,} drafts used, {result['hours_saved']:.0f} hours saved. Wrote {out}")
 
 

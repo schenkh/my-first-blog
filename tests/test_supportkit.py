@@ -306,6 +306,21 @@ class ExternalAgentTests(unittest.TestCase):
                 external.grade_sheet(STORE, path)
 
 
+class CausesTests(unittest.TestCase):
+    def test_scorecard_lists_causes_with_the_recommended_change(self):
+        events = []
+        for i in range(30):
+            kind = "order_status" if i < 20 else "return_request"
+            result = {**draft(type=kind), "flags": [], "engine": "rules", "meta": {"cost": 0.0}}
+            events += [log.drafted({"id": str(i)}, result, "2026-11-03T10:00:00"), log.decided(str(i), "approved", 30, "2026-11-03T10:30:00")]
+        s = scorecard.score(events, "2026-11")
+        page = scorecard.render(s, "S", causes={"order_status": {"change": "Tracking link in <the> email", "status": "Agreed"}})
+        self.assertIn("Tracking link in &lt;the&gt; email", page)
+        self.assertIn("No recommendation yet", page)
+        self.assertNotIn("Why customers wrote", scorecard.render(s, "S"))
+        self.assertEqual(STORE.problems(), [])
+
+
 class SiteTests(unittest.TestCase):
     def test_calculator_says_no_to_small_stores(self):
         from supportkit import site

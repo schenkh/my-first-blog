@@ -8,6 +8,7 @@ kb/*.md         policies, one topic per file, first line "# Title"
 orders.json     order number -> email, status and any other facts the agent may use
 cases.json      test cases (see check for the rules)
 macros.json     optional saved replies for the rules baseline
+causes.json     optional: request type -> the store change that would prevent those tickets, and its status
 """
 import argparse
 import json
@@ -66,6 +67,7 @@ class Store:
                 out.append(f"orders.json: {oid} does not match order_pattern")
             if not isinstance(order, dict) or not order.get("email"):
                 out.append(f"orders.json: {oid} has no email, so it can never be matched to a sender")
+        out += [f"causes.json: unknown request type {k}" for k in (self.read("causes.json") or {}) if k not in TYPES]
         cases = self.read("cases.json") or []
         if len(cases) < 30:
             out.append(f"cases.json has {len(cases)} scenarios; aim for at least 30 from real tickets")
