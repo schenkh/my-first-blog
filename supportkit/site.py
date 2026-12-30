@@ -30,6 +30,7 @@ p{margin:0 0 14px;max-width:62ch}.soft{color:var(--soft)}
 .outs .ln>span{flex:1 1 0;white-space:normal}.outs .ln{align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:10px}.outs b{font-variant-numeric:tabular-nums;white-space:nowrap}.outs .ln.t{border:0;padding:6px 0 0}.outs .ln.t b{font-size:clamp(26px,3vw,38px);letter-spacing:-.03em}.outs p{margin:0;font-weight:700}
 .case{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:3px solid var(--ink);margin:28px 0 16px}.case>div{padding:22px 24px}.case>div+div{border-left:3px solid var(--ink)}.case p{margin:8px 0 0}.case .stop{background:var(--ink);color:#fff}
 .tag{font-size:15px;font-weight:700}.doc{padding-top:36px;padding-bottom:20px}.doc h1{margin:14px 0 18px}.doc h2{font-size:28px;margin:44px 0 12px;max-width:none}.doc .lead{font-size:22px;max-width:36em}.doc .tag{background:var(--hi);display:inline-block;padding:8px 14px}
+.pr td{border-bottom:2px solid var(--ink);padding:14px 22px 14px 0}.pr tr:first-child td{border-top:2px solid var(--ink)}.pr .p{font-weight:700;font-size:20px;white-space:nowrap;text-align:right;padding-right:0}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16.5px}th{text-align:left;font-size:14.5px;color:var(--soft)}th,td{padding:10px 22px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}thead th{border-bottom:2px solid var(--ink)}
 .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
 .say{padding:28px max(4vw,18px) 60px max(5vw,18px);display:flex;flex-direction:column}.say h1{margin:auto 0 22px;padding-top:56px}.say p{font-size:20px;max-width:44ch;margin-bottom:28px}
@@ -60,7 +61,7 @@ details{border-top:2px solid var(--ink);padding:16px 0}details:last-of-type{bord
 @media(max-width:1000px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.step:nth-child(3){border-left:0}.step:nth-child(n+3){border-top:3px solid var(--ink)}}
 @media(max-width:900px){.hero,.two,.fit,.calc,.case{grid-template-columns:minmax(0,1fr)}.outs,.case>div+div{border-left:0;border-top:3px solid var(--ink)}.say{padding-bottom:40px}.say h1{padding-top:36px}.fit .n{border-left:0;border-top:3px solid var(--ink)}
 .three,.plan{grid-template-columns:minmax(0,1fr)}.plan div{padding-bottom:18px}.three div{padding-bottom:18px}.also{display:block;margin:18px 0 0}.nums{grid-template-columns:minmax(0,1fr)}.nums div+div{border-left:0;border-top:3px solid var(--ink);padding-left:0}}
-@media(max-width:620px){.steps{grid-template-columns:minmax(0,1fr)}.step{border-left:0}.step+.step{border-top:3px solid var(--ink)}.shown{padding:36px 18px 44px}.rcpt{padding:24px 20px;font-size:14.5px}}
+@media(max-width:620px){.pr tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;border-bottom:2px solid var(--ink);padding:12px 0}.pr tr:first-child{border-top:2px solid var(--ink)}.pr td,.pr tr:first-child td{border:0;padding:0}.pr td:nth-child(2){grid-column:1/-1;grid-row:2}.steps{grid-template-columns:minmax(0,1fr)}.step{border-left:0}.step+.step{border-top:3px solid var(--ink)}.shown{padding:36px 18px 44px}.rcpt{padding:24px 20px;font-size:14.5px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 """
 FONT = ROOT / "docs" / "space-grotesk.woff2"  # SIL Open Font License; hosted here so pages contact nobody else
@@ -172,11 +173,19 @@ def checkup(site):
     """The offer for stores whose helpdesk already answers with its own AI agent."""
     e, f = escape, site.get("founding") or {}
     first = f" Founding clients get it {e(f['review_price']).lower()}." if f.get("places_left", 0) > 0 else ""
+    c = site["coverage"]
+    row = lambda name, what, price: f"<tr><td><b>{name}</b></td><td>{what}</td><td class='p'>{e(price)}</td></tr>"
+    prices = (row("Check-up", "Your agent tested on 40 to 60 real questions from your tickets, with a written report", site["review_price"])
+              + row("Extend its coverage", "One new topic: the knowledge written, tested and switched on", c["topic_price"] + " a topic")
+              + row("Extra store or market", "The same setup carried over to another storefront or language, and tested again", c["store_price"] + " each")
+              + row("Monthly retest", "Tests rerun after every change, plus the top causes of tickets", c["monthly_price"]))
     return f"""<section id="checkup"><div class="w"><h2>Already have an AI agent in your helpdesk?</h2>
 <p>Then you don't need mine. You need someone independent to check yours. The check-up costs the same {e(site['review_price'])} as the review.{first}</p>
 <div class="plan"><div><b>I test it on your own tickets</b><span>I put 40 to 60 real questions from your tickets through your agent's test mode and check every reply: wrong facts, invented numbers, and messages it should have handed to a person.</span></div>
 <div><b>I fill the gaps in what it knows</b><span>An AI agent can only answer from what you have written down. I find the questions it can't answer, write the missing policies and help articles, and test each new topic before it goes live.</span></div>
 <div><b>I find tickets you can prevent</b><span>You pay your helpdesk for every ticket its AI answers. A ticket nobody has to send costs nothing, so I show you why customers write and what to change.</span></div></div>
+<div class="scroll" style="margin-top:30px"><table class="pr"><tbody>{prices}</tbody></table></div>
+<p style="margin-top:14px"><b>{e(c["promise"])}</b></p>
 <p style="margin-top:22px"><a href="sample-checkup.html"><b>See a sample check-up report</b></a>, made with a fictional store and three mistakes I planted.</p></div></section>"""
 
 
@@ -286,7 +295,7 @@ def build(site, xray, evals, demo, todo):
         video = f"""<section id="demo"><div class="w"><h2>Watch it work on five customer messages</h2><p>{minutes} minutes, no sound needed. A store report, messages in three languages, a customer who was hurt, and someone asking about an order that is not theirs. The store is fictional.</p>
 <video controls preload="none" poster="approval.png" src="demo.mp4"><track kind="captions" srclang="en" label="English" src="demo.vtt"></video></div></section>"""
     faq = [("What exactly do you do with my tickets?", "Three things, in order. First the X-ray sorts them by what customers ask for, on your own computer. Then, if you want the review, I read 200 of them by hand and tell you which request types are worth automating. In a pilot, I set up an agent that reads each new ticket, looks up the order, and drafts a reply from your own policies. Your team approves, edits or rejects every draft. I also tell you the main reasons customers write, and what to change on your store so they no longer need to."),
-           ("We already use our helpdesk's AI agent. Is this for us?", "Yes, in a different form. I test your agent on real questions from your own tickets and show you what it gets wrong, what is missing from the knowledge it answers from, and which tickets you could prevent altogether. Your vendor reports its own success rate. I check the answers. I take no commission from any vendor."),
+           ("We already use our helpdesk's AI agent. Is this for us?", "Yes, in a different form. I test your agent on real questions from your own tickets and show you what it gets wrong, what is missing from the knowledge it answers from, and which tickets you could prevent altogether. After that, I can extend its coverage topic by topic, or carry the setup over to your other stores. Your vendor reports its own success rate. I check the answers. I take no commission from any vendor."),
            ("Why pay $500 when the X-ray is free?", "The X-ray sorts by keywords, so it makes mistakes, and it cannot tell you where to start. In the review, a person checks 200 of your tickets, corrects the estimate and writes down a plan. If you go on to a pilot, the $500 comes off its price."),
            ("Will it answer my customers on its own?", "No. It sorts each ticket and writes a draft. Someone on your team approves, edits or rejects it. Legal threats, injuries and personal data requests always go to a person."),
            ("What do you see of my data?", "For the X-ray, nothing. It runs in your browser and the page is built so that it cannot send your file anywhere. For the review, you choose 200 tickets and remove names before sending them. In a pilot, ticket text is read by me and by Anthropic, the company behind the Claude model, under an account in your company's name. We agree that in writing first."),

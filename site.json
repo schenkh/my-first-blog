@@ -16,5 +16,11 @@
     "review_price": "Free",
     "pilot_price": "$5,000",
     "min_tickets": "5,000"
+  },
+  "coverage": {
+    "topic_price": "$400",
+    "store_price": "$600",
+    "monthly_price": "$600 a month",
+    "promise": "A topic is billed only when it has passed its tests on your own tickets."
   }
 }
