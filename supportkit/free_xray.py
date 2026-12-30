@@ -15,28 +15,28 @@ from .xray import ALIASES, ASSUMPTIONS, SKIP_STATUS
 SOURCE = Path(__file__).parent / "browser"
 
 REPORT_CSS = """
-.report{--ink:#0b0f0d;--soft:#47524c;--line:#d5dbd7;color:var(--ink);font:16px/1.5 "Schibsted Grotesk","Segoe UI","Helvetica Neue",Arial,sans-serif;max-width:1000px}
+.report{--ink:#111;--soft:#4d4d4d;--line:#d6d6d2;color:var(--ink);font:16px/1.5 "Space Grotesk","Segoe UI","Helvetica Neue",Arial,sans-serif;max-width:1000px}
 main.report{margin:0 auto;padding:40px 24px}.report h2{font-size:34px;line-height:1.1;letter-spacing:-.02em;max-width:none;margin:0 0 8px;outline:0}.report h3{font-size:20px;margin:36px 0 10px}
 .report p{max-width:68ch;margin:0 0 12px;font-size:16px}.soft{color:var(--soft)}.bad{color:#b3261e;font-weight:600}
-.figs{display:flex;flex-wrap:wrap;gap:16px 44px;margin:24px 0}.figs b{display:block;font-size:46px;font-weight:800;letter-spacing:-.035em;line-height:1.05}.figs span{color:var(--soft);font-size:15px}
+.figs{display:flex;flex-wrap:wrap;gap:16px 44px;margin:24px 0}.figs b{display:block;font-size:46px;font-weight:700;letter-spacing:-.035em;line-height:1.05}.figs span{color:var(--soft);font-size:15px}
 .scroll{overflow-x:auto;margin-bottom:16px}table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;color:var(--soft);font-size:13.5px;white-space:nowrap}
 th,td{padding:8px 20px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.track{display:block;width:120px;height:12px;margin-top:5px}.fill{display:block;height:12px;background:#00a86b;min-width:2px}
+.track{display:block;width:120px;height:12px;margin-top:5px}.fill{display:block;height:12px;background:#111;min-width:2px}
 @media(max-width:600px){.report .bar{display:none}th,td{padding-right:12px}}
 @media print{.scroll{overflow:visible}tr{break-inside:avoid}}
 """
 
 PAGE_CSS = """
-.top{background:var(--em)}.top .w{padding-top:28px;padding-bottom:56px}.top h1{margin:44px 0 18px;max-width:16ch}.top p{font-size:20px;max-width:54ch;margin-bottom:26px}
-.drop{background:#fff;border-radius:4px;padding:30px;border:3px dashed var(--ink);max-width:780px}.drop.over{background:var(--pink)}
+.top .w{padding-top:28px;padding-bottom:60px}.top h1{margin:44px 0 18px;max-width:17ch}.top p{font-size:20px;max-width:54ch;margin-bottom:26px}
+.drop{background:#fff;padding:30px;border:3px solid var(--ink);max-width:780px;box-shadow:10px 12px 0 var(--hi)}.drop.over{background:var(--hi)}
 .drop p{color:var(--soft);font-size:16px;margin:14px 0 0}.drop label.btn{cursor:pointer}.drop input{position:absolute;opacity:0;width:1px;height:1px}
-.drop input:focus-visible+label{outline:3px solid var(--ink);outline-offset:3px}button{font:inherit;cursor:pointer}
-.plain{background:none;border:0;padding:13px 0;margin-left:22px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-weight:600}.btn{border:0}
-#status{min-height:1.5em;margin:18px 0 0;font-weight:600}#status.bad{color:#b3261e}[hidden]{display:none!important}
-.panel{background:var(--tint);border:2px solid var(--ink);border-radius:4px;padding:22px 26px;margin-top:28px}.panel h2{font-size:22px;letter-spacing:-.015em;max-width:none;margin-bottom:12px}.fields{display:flex;flex-wrap:wrap;gap:16px 24px}
+.drop input:focus-visible+label{outline:3px solid #1a5fd0;outline-offset:3px}button{font:inherit;cursor:pointer}
+.plain{background:none;border:0;padding:13px 0;margin-left:22px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-weight:700}
+#status{min-height:1.5em;margin:18px 0 0;font-weight:700}#status.bad{color:#b3261e}[hidden]{display:none!important}
+.panel{background:var(--tint);border:3px solid var(--ink);padding:22px 26px;margin-top:8px}.panel h2{font-size:22px;letter-spacing:-.015em;max-width:none;margin-bottom:12px}.fields{display:flex;flex-wrap:wrap;gap:16px 24px}
 .fields label{font-size:15px;color:var(--soft)}.fields input,.fields select{display:block;font:16px/1.3 inherit;font-family:inherit;padding:10px;margin-top:4px;border:2px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink);max-width:230px}
-#hint{font-weight:600}#report{margin-top:44px}.next{margin-top:40px;background:var(--pink);padding:28px 30px}.next h2{font-size:28px}section ol{padding-left:22px;max-width:64ch}section li{margin-bottom:8px}
-.end{padding:36px 0}.end a{font-weight:700}
+#hint{font-weight:700}#report{margin-top:44px}.next{margin-top:40px;background:var(--hi);padding:28px 30px}.next h2{font-size:28px;max-width:none}section ol{padding-left:22px;max-width:64ch}section li{margin-bottom:8px}
+.end{padding:32px 0}.end a{font-weight:700}
 @media(max-width:760px){.drop{padding:22px}.plain{margin-left:0;display:block}}
 """
 
@@ -75,7 +75,7 @@ def build(site, sample, css, book):
 <label>Minutes per ticket, if not in the file<input type="number" id="handle" min="1" max="120" step="0.5" placeholder="{ASSUMPTIONS['handle_minutes']:g}"></label>
 <label>Cost of a support hour, in $<input type="number" id="cost" min="1" max="500" step="1" placeholder="Optional"></label></div></div>
 <div id="out" hidden><div class="report" id="report"></div>
-<div class="next" id="next"><h2>Want a second opinion?</h2><p>Book a free call and share your screen, or save the report and send it to me. Check the examples for names first. I will tell you if a pilot is not worth it.</p>{book}</div>
+<div class="next" id="next"><h2>Want it checked by a person?</h2><p>This estimate comes from keywords. For {escape(site["review_price"])}, I check 200 of your tickets by hand, correct the numbers and write down where to start. {escape(site["review_credit"])} {escape(site["review_refund"])}</p>{book}</div>
 <p style="margin-top:20px"><button class="plain" style="margin-left:0" id="save" type="button">Save the report</button></p></div>
 <section><h2>Check that nothing is sent</h2><p>You should not have to take my word for it.</p>
 <ol><li>Open this page, then turn off your internet connection. The tool still works.</li><li>Or press F12, open the Network tab and choose your file. No request appears.</li><li>The page tells your browser to block any connection it might try to make in the background. Look for "Content-Security-Policy" at the top of <a href="https://github.com/schenkh/my-first-blog/blob/master/docs/xray.html">its public code</a>.</li></ol></section>
