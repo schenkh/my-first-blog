@@ -2,13 +2,22 @@
 
 Tools behind a support automation offer for Shopify stores. All data is synthetic: Harrowmint is a made-up store.
 
-| Offer | Tool | Command |
+The offer, with prices and promises kept in `site.json`:
+
+1. **Ticket X-ray, free.** Runs in the store's browser and shows which request types an AI agent could answer.
+2. **Review, $500.** 200 tickets checked by hand, a corrected estimate and a written plan.
+3. **Setup and test.** Set up the AI agent the store's helpdesk already sells (Gorgias AI Agent first), and make it pass a test set built from the store's own tickets.
+4. **Monthly care.** Rerun the tests after every change, fix what the agent got wrong, report.
+
+The reply agent in this repository is a reference agent: it shows the testing method and is what the demo video and the published test results use. It is not what a client's customers talk to. Grading replies from a client's own AI agent is not built yet.
+
+| Step | Tool | Command |
 |---|---|---|
 | Free X-ray | Browser version, `docs/xray.html` | `python3 -m supportkit.site` |
-| Client analysis | Ticket X-ray | `python3 -m supportkit.xray export.csv --store "Shop name"` |
-| Pilot | Reply agent and approval screen | `python3 -m supportkit.web --engine claude` |
-| Pilot | One folder per client | `python3 -m supportkit.store new stores/acme --name "Acme"` |
-| Pilot | 150 test cases and release gate | `python3 -m supportkit.evals.run --engine claude --judge` |
+| Review | Ticket X-ray, with hand-checked labels | `python3 -m supportkit.xray export.csv --store "Shop name"` |
+| Setup and test | One folder per client: policies and test cases | `python3 -m supportkit.store new stores/acme --name "Acme"` |
+| Setup and test | Reference agent and approval screen | `python3 -m supportkit.web --engine claude` |
+| Setup and test | 150 sample test cases and release gate | `python3 -m supportkit.evals.run --engine claude --judge` |
 | Monthly care | Scorecard | `python3 -m supportkit.scorecard --month 2026-11` |
 | Sales page | Page, sample report and video | `./deliver.sh claude` |
 
