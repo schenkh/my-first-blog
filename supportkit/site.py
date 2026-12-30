@@ -108,11 +108,21 @@ ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 
 money = lambda low, high: f"${low:,.0f}–${high:,.0f}" if low >= 0 else f"−${-low:,.0f} to {'−' if high < 0 else ''}${abs(high):,.0f}"
 
 
-def estimate(x, tickets, hourly, care):
-    """Rough monthly figures for a store with the sample store's mix of tickets. The page's script repeats this."""
-    scale = tickets / x["per_month"]
-    saved = [x["hours_low"] * scale * hourly, x["hours_high"] * scale * hourly]
-    return {"hours": [x["hours_low"] * scale, x["hours_high"] * scale], "saved": saved, "net": [saved[0] - care, saved[1] - care]}
+def minutes_each(x):
+    """Average handling time of a ticket in the sample, weighted by volume."""
+    return sum(r["tickets"] * r["minutes"] for r in x["rows"]) / sum(r["tickets"] for r in x["rows"])
+
+
+def estimate(x, tickets, hourly, care, prevented=0.0):
+    """Rough monthly figures for a store with the sample store's mix of tickets. The page's script repeats this.
+
+    prevented: share of tickets that stop arriving once their causes are fixed. Drafts then apply to the rest.
+    """
+    scale = tickets * (1 - prevented) / x["per_month"]
+    gone = tickets * prevented * minutes_each(x) / 60
+    hours = [x["hours_low"] * scale + gone, x["hours_high"] * scale + gone]
+    saved = [h * hourly for h in hours]
+    return {"hours": hours, "gone": gone, "saved": saved, "net": [saved[0] - care, saved[1] - care]}
 
 
 def verdict(net):
@@ -145,34 +155,54 @@ def hero_founding(site):
             '<a href="#founding">See the offer</a>.</p>')
 
 
+FIXES = {"order_status": "Put the tracking link and the expected date in the dispatch email and on the order page.",
+         "return_request": "State the return terms on the product page, and link the returns form from the delivery email.",
+         "product_question": "Add care and size details to the product pages that customers keep asking about.",
+         "shipping_info": "Show delivery costs and countries before checkout, not only at the last step.",
+         "refund_status": "Email the customer when a return arrives and again when the refund is sent.",
+         "discount_code": "Show the code's conditions where it is entered, so a refusal explains itself."}
+
+
+def causes(x):
+    """Why customers write, and the kind of store change that stops them. Examples, shown on the sample store's numbers."""
+    rows = [r for r in x["rows"] if r["type"] in FIXES][:4]
+    body = "".join(f"<tr><td><b>{escape(r['name'])}</b></td><td>{r['share']:.0%}</td><td>{FIXES[r['type']]}</td></tr>" for r in rows)
+    return f"""<section id="causes"><div class="w"><h2>The cheapest ticket is the one nobody has to send</h2>
+<p>Drafting replies saves minutes on each ticket. Fixing the reason customers write saves the whole ticket. So in a pilot, and every month after, I look at why your customers write and what to change on your store to prevent it.</p>
+<div class="scroll" style="margin-top:24px"><table><thead><tr><th>Why customers write</th><th>Share of tickets</th><th>The kind of change that prevents it</th></tr></thead><tbody>{body}</tbody></table></div>
+<p class="soft" style="margin-top:16px">The shares are from the fictional sample store, and the changes are examples. Yours come from reading your own tickets.</p></div></section>"""
+
+
 def calculator(site, x):
     care = int("".join(c for c in site["retainer_price"] if c.isdigit()))
     est, share = estimate(x, 2500, 25, care), x["assumptions"]["usable_share"]["automate"]
-    config = json.dumps({"perMonth": x["per_month"], "hours": [x["hours_low"], x["hours_high"]], "care": care})
+    config = json.dumps({"perMonth": x["per_month"], "hours": [x["hours_low"], x["hours_high"]], "care": care, "minutes": minutes_each(x)})
     return f"""<section id="calc"><div class="w"><h2>Roughly what would it save you?</h2><p>Move the sliders for a first guess. It takes ten seconds and tells you whether the X-ray is worth five minutes.</p>
 <div class="calc" data-config='{escape(config)}'><div class="ins">
 <label for="c-tickets">Support tickets a month <output id="o-tickets">2,500</output></label><input type="range" id="c-tickets" min="500" max="20000" step="250" value="2500">
 <label for="c-hour">Cost of a support hour <output id="o-hour">$25</output></label><input type="range" id="c-hour" min="10" max="60" step="1" value="25">
+<label for="c-gone">Tickets prevented by fixing their causes <output id="o-gone">0%</output></label><input type="range" id="c-gone" min="0" max="25" step="1" value="0">
 </div><div class="outs" aria-live="polite">
-<div class="ln"><span>Hours saved a month</span><b id="r-hours">{est['hours'][0]:.0f}–{est['hours'][1]:.0f}</b></div>
+<div class="ln"><span>Hours saved by drafted replies</span><b id="r-drafts">{est['hours'][0]:.0f}–{est['hours'][1]:.0f}</b></div>
+<div class="ln"><span>Hours saved by tickets that never arrive</span><b id="r-gone">0</b></div>
 <div class="ln"><span>Worth, in support time</span><b id="r-saved">{money(*est['saved'])}</b></div>
 <div class="ln"><span>Monthly care, if you want it</span><b>−${care:,}</b></div>
 <div class="ln t"><span>Left over each month</span><b id="r-net">{money(*est['net'])}</b></div>
 <p id="r-verdict">{verdict(est['net'])}</p></div></div>
-<p class="soft" style="margin-top:18px">A rough guide, not a quote. It assumes your tickets look like the fictional sample store's: {x['automate_share']:.0%} are types a draft can answer, and {share[0]:.0%}–{share[1]:.0%} of those drafts are usable. AI usage is extra and billed to you at cost. The X-ray replaces the first assumption with your real tickets.</p></div></section>"""
+<p class="soft" style="margin-top:18px">A rough guide, not a quote. It assumes your tickets look like the fictional sample store's: {x['automate_share']:.0%} are types a draft can answer, and {share[0]:.0%}–{share[1]:.0%} of those drafts are usable. AI usage is extra and billed to you at cost. The X-ray replaces the first assumption with your real tickets. The share of tickets prevented is your own guess: nobody can promise one before looking at why your customers write.</p></div></section>"""
 
 
 CALC_JS = """{
   const box = document.querySelector('.calc'), c = JSON.parse(box.dataset.config), $ = id => document.getElementById(id);
   const n = v => Math.round(Math.abs(v)).toLocaleString('en-US'), money = (a, b) => a >= 0 ? `$${n(a)}–$${n(b)}` : `−$${n(a)} to ${b < 0 ? '−' : ''}$${n(b)}`;
   const update = () => {
-    const tickets = +$('c-tickets').value, hour = +$('c-hour').value, scale = tickets / c.perMonth;
-    const hours = c.hours.map(h => h * scale), saved = hours.map(h => h * hour), net = saved.map(s => s - c.care);
-    $('o-tickets').textContent = n(tickets); $('o-hour').textContent = '$' + hour;
-    $('r-hours').textContent = `${n(hours[0])}–${n(hours[1])}`; $('r-saved').textContent = money(...saved); $('r-net').textContent = money(...net);
+    const tickets = +$('c-tickets').value, hour = +$('c-hour').value, share = +$('c-gone').value / 100, scale = tickets * (1 - share) / c.perMonth;
+    const drafts = c.hours.map(h => h * scale), gone = tickets * share * c.minutes / 60, saved = drafts.map(h => (h + gone) * hour), net = saved.map(s => s - c.care);
+    $('o-tickets').textContent = n(tickets); $('o-hour').textContent = '$' + hour; $('o-gone').textContent = Math.round(share * 100) + '%';
+    $('r-drafts').textContent = `${n(drafts[0])}–${n(drafts[1])}`; $('r-gone').textContent = n(gone); $('r-saved').textContent = money(...saved); $('r-net').textContent = money(...net);
     $('r-verdict').textContent = net[0] > 0 ? 'It would probably pay for itself.' : net[1] < 0 ? 'At this size it would probably cost more than it saves. I would not recommend it.' : 'It could go either way. The free X-ray on your real tickets will tell.';
   };
-  for (const id of ['c-tickets', 'c-hour']) $(id).addEventListener('input', update);
+  for (const id of ['c-tickets', 'c-hour', 'c-gone']) $(id).addEventListener('input', update);
   update();
 }"""
 
@@ -248,7 +278,7 @@ def build(site, xray, evals, demo, todo):
         minutes = f"{demo['seconds'] / 60:.1f}".rstrip("0").rstrip(".")
         video = f"""<section id="demo"><div class="w"><h2>Watch it work on five customer messages</h2><p>{minutes} minutes, no sound needed. A store report, messages in three languages, a customer who was hurt, and someone asking about an order that is not theirs. The store is fictional.</p>
 <video controls preload="none" poster="approval.png" src="demo.mp4"><track kind="captions" srclang="en" label="English" src="demo.vtt"></video></div></section>"""
-    faq = [("What exactly do you do with my tickets?", "Three things, in order. First the X-ray sorts them by what customers ask for, on your own computer. Then, if you want the review, I read 200 of them by hand and tell you which request types are worth automating. In a pilot, I set up an agent that reads each new ticket, looks up the order, and drafts a reply from your own policies. Your team approves, edits or rejects every draft."),
+    faq = [("What exactly do you do with my tickets?", "Three things, in order. First the X-ray sorts them by what customers ask for, on your own computer. Then, if you want the review, I read 200 of them by hand and tell you which request types are worth automating. In a pilot, I set up an agent that reads each new ticket, looks up the order, and drafts a reply from your own policies. Your team approves, edits or rejects every draft. I also tell you the main reasons customers write, and what to change on your store so they no longer need to."),
            ("Why pay $500 when the X-ray is free?", "The X-ray sorts by keywords, so it makes mistakes, and it cannot tell you where to start. In the review, a person checks 200 of your tickets, corrects the estimate and writes down a plan. If you go on to a pilot, the $500 comes off its price."),
            ("Will it answer my customers on its own?", "No. It sorts each ticket and writes a draft. Someone on your team approves, edits or rejects it. Legal threats, injuries and personal data requests always go to a person."),
            ("What do you see of my data?", "For the X-ray, nothing. It runs in your browser and the page is built so that it cannot send your file anywhere. For the review, you choose 200 tickets and remove names before sending them. In a pilot, ticket text is read by me and by Anthropic, the company behind the Claude model, under an account in your company's name. We agree that in writing first."),
@@ -276,13 +306,14 @@ def build(site, xray, evals, demo, todo):
 <ul><li>200 of your tickets checked by hand</li><li>A corrected hours estimate</li><li>A written plan and a 45-minute call</li></ul>
 <div class="risk"><b>Most you can lose: {e(site['review_price'])}</b>{e(site['review_refund'])}</div></div>
 <div class="step"><h3>Pilot</h3><div class="price">{e(site['pilot_after_review'])}</div><div class="when">More, over four weeks</div>
-<ul><li>An agent that drafts replies from your own policies</li><li>Your team approves, edits or rejects every draft</li><li>Hours saved, measured on your tickets</li></ul>
+<ul><li>An agent that drafts replies from your own policies</li><li>Your team approves, edits or rejects every draft</li><li>The five biggest causes of tickets, and the store changes that would prevent them</li><li>Hours saved, measured on your tickets</li></ul>
 <div class="risk"><b>Most you can lose: half</b>{e(site['pilot_promise'])}</div></div>
 <div class="step"><h3>Monthly care</h3><div class="price">{e(site['retainer_price'].replace(' a month', ''))}</div><div class="when">A month, only after a pilot</div>
-<ul><li>A scorecard every month</li><li>Fixes for the types your team rejects most</li><li>Policy updates, retested first</li></ul>
+<ul><li>A scorecard every month</li><li>The top causes of tickets, and what to change on your store</li><li>Fixes for the types your team rejects most</li><li>Policy updates, retested first</li></ul>
 <div class="risk"><b>Most you can lose: one month</b>{e(site['care_promise'])}</div></div>
 </div>{"<p style=margin-top:20px><b>First clients pay less.</b> <a href=#founding>See the founding-client offer</a>.</p>" if founding(site) else ""}<p style="margin-top:20px"><a href="sample-review.html"><b>See what the {e(site['review_price'])} review looks like</b></a>, made for a fictional store.</p></div></section>
 {founding(site)}
+{causes(xray)}
 <section><div class="w two"><div><h2>The free X-ray shows what your tickets are made of</h2><p>Choose your helpdesk export and it sorts every ticket by what the customer asked for. You see which request types a draft could answer, and an estimate of the hours that would save.</p><p>This sample is a fictional store with generated tickets.</p><p style="margin-top:22px">{run}<a class="also" href="sample-xray.html">Read the sample report</a></p></div>
 <div class="chart"><div class="big">{xray['hours_low']:.0f}–{xray['hours_high']:.0f}</div><div class="cap">hours a month, estimated, from {xray['per_month']:,.0f} tickets</div>{sample_chart(xray)}</div></div></section>
 </main>
@@ -297,7 +328,7 @@ def build(site, xray, evals, demo, todo):
 {tested}
 <section><div class="w"><h2>Who should not buy this</h2>
 <div class="fit"><div><h3>A good fit</h3><ul><li>A Shopify store with about 2,500 tickets a month or more</li><li>Customers who write in English, Polish or Russian</li><li>Written policies for returns, delivery and refunds</li></ul></div>
-<div class="n"><h3>Not worth it</h3><ul><li>Fewer than about 2,500 tickets a month: the monthly care would cost more than the time it saves</li><li>You want replies sent with nobody checking them</li><li>Most of your support is by phone</li></ul></div></div></div></section>
+<div class="n"><h3>Not worth it</h3><ul><li>Well under 2,500 tickets a month: the monthly care would cost more than the time it saves</li><li>You want replies sent with nobody checking them</li><li>Most of your support is by phone</li></ul></div></div></div></section>
 <section><div class="w"><h2>Questions a careful buyer asks</h2>{"".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in faq)}</div></section>
 </main>
 <div class="end"><div class="w"><h2>Start with your own numbers</h2><p>Run the X-ray on your own tickets. If the hours look worth having, book the review and I will check them by hand.</p><div class="acts">{run}{review}</div></div></div>

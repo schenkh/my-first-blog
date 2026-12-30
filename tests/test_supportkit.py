@@ -314,6 +314,9 @@ class SiteTests(unittest.TestCase):
         self.assertIn("would not recommend", site.verdict(small["net"]))
         self.assertIn("pay for itself", site.verdict(large["net"]))
         self.assertLessEqual(*small["net"])
+        fixed = site.estimate(x, 2500, 25, 2500, prevented=0.1)
+        self.assertGreater(fixed["net"][0], site.estimate(x, 2500, 25, 2500)["net"][0])
+        self.assertAlmostEqual(fixed["gone"], 250 * site.minutes_each(x) / 60)
         self.assertEqual(site.money(-923.2, -850.1), "−$923 to −$850")
 
     def test_pages_build_from_the_samples(self):
