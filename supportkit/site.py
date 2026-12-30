@@ -33,7 +33,7 @@ p{margin:0 0 14px;max-width:62ch}.soft{color:var(--soft)}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16.5px}th{text-align:left;font-size:14.5px;color:var(--soft)}th,td{padding:10px 22px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}thead th{border-bottom:2px solid var(--ink)}
 .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
 .say{padding:28px max(4vw,18px) 60px max(5vw,18px);display:flex;flex-direction:column}.say h1{margin:auto 0 22px;padding-top:56px}.say p{font-size:20px;max-width:44ch;margin-bottom:28px}
-.acts{display:flex;flex-wrap:wrap;gap:14px}.say small{display:block;margin-top:22px;color:var(--soft);font-size:15px}
+.say .fref{font-size:17px;margin:22px 0 0;background:var(--hi);padding:10px 14px;align-self:flex-start;max-width:none}.acts{display:flex;flex-wrap:wrap;gap:14px}.say small{display:block;margin-top:22px;color:var(--soft);font-size:15px}
 .shown{background:var(--hi);padding:56px max(4vw,18px) 64px;display:flex;align-items:center;justify-content:center}
 .rcpt{background:#fff;width:100%;max-width:440px;padding:32px 30px 34px;font:15.5px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;display:flex;flex-direction:column;gap:13px;box-shadow:10px 12px 0 var(--ink)}
 .rcpt .c{text-align:center}.rcpt b.c{font-size:19px}.ln{display:flex;justify-content:space-between;gap:16px}.ln>:last-child{white-space:nowrap;flex:none}.ln.t{font-weight:700;font-size:20px}.dash{border-top:2px dashed var(--ink)}
@@ -95,10 +95,12 @@ def booking(site, label="Book a 20-minute call", style="btn"):
 
 
 def receipt(site):
+    f = site.get("founding") or {}
+    first = f'<div><b>Founding clients: {escape(f["review_price"]).lower()}.</b> First {f["places"]} stores.</div>' if f.get("places_left", 0) > 0 else ""
     e, line = escape, lambda a, b="incl.", t="": f'<div class="ln{t}"><span>{a}</span><span>{b}</span></div>'
     return f"""<div class="rcpt"><b class="c">TICKET REVIEW</b><div class="c">One store, one week</div><div class="dash"></div>
 {line("Your X-ray report, read together")}{line("200 tickets checked by hand")}{line("Corrected hours estimate")}{line("A written plan to start from")}{line("45-minute call")}<div class="dash"></div>
-{line("TOTAL", e(site["review_price"]), " t")}<div class="dash"></div><div>{e(site["review_credit"])}</div><div>{e(site["review_refund"])}</div><div class="dash"></div><div class="c">Nothing is sent to your customers.</div></div>"""
+{line("TOTAL", e(site["review_price"]), " t")}<div class="dash"></div>{first}<div>{e(site["review_credit"])}</div><div>{e(site["review_refund"])}</div><div class="dash"></div><div class="c">Nothing is sent to your customers.</div></div>"""
 
 
 FEE = 1.0  # USD per ticket an AI agent answers; reported for Gorgias, and the visitor can change it
@@ -134,6 +136,14 @@ def founding(site):
 <div class="ln"><span>Setup and test</span><span><s>{e(site['pilot_price'])}</s> <b>{e(f['setup_price'])}</b></span></div>
 <div class="ln"><span>Monthly care, optional</span><span>{e(site['retainer_price'])}</span></div>
 <h3 style="margin:26px 0 8px">What I ask in return</h3><ul><li>I may publish your results, good or bad, with your store's name</li><li>You will take a short call from a store that is considering this</li><li>About {e(f['min_tickets'])} support tickets a month or more, and an AI agent you already pay for or plan to</li></ul></div></div></div>"""
+
+
+def hero_founding(site):
+    f = site.get("founding") or {}
+    if f.get("places_left", 0) <= 0:
+        return ""
+    return (f'<p class="fref"><b>Founding clients:</b> for the first {f["places"]} stores the review is {escape(f["review_price"]).lower()} and setup is {escape(f["setup_price"])}. '
+            '<a href="#founding">See the offer</a>.</p>')
 
 
 def calculator(site, x):
@@ -247,14 +257,14 @@ def build(site, xray, evals, demo, todo):
            ("Do you have client results to show?", "Not yet. This is new, and I would rather say so than show you invented numbers. It is why the first step is free, why every figure on this page is marked as coming from a fictional store, and why the first clients pay less."),
            ("Who will I work with?", f"With me, {e(site['name'])}. One person, from the first call to the monthly report.")]
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="{ICON}"><meta property="og:type" content="website"><meta property="og:title" content="How much of your support can AI safely handle?"><meta property="og:description" content="A free ticket X-ray that runs in your browser, then a {e(site['review_price'])} review checked by hand.">
-<title>Support automation for Shopify stores | {e(site['name'])}</title><meta name="description" content="How much of your store's support can AI safely handle? A free X-ray in your browser, then a {e(site['review_price'])} review checked by hand.">
+<link rel="icon" href="{ICON}"><meta property="og:type" content="website"><meta property="og:title" content="Is your support worth automating?"><meta property="og:description" content="A free ticket X-ray that runs in your browser, then a {e(site['review_price'])} review checked by hand.">
+<title>Support automation for Shopify stores | {e(site['name'])}</title><meta name="description" content="Is your store's support worth automating? A free X-ray in your browser, then a {e(site['review_price'])} review checked by hand.">
 <style>{font_face()}{CSS}</style></head><body>{banner}
 <header class="hero"><div class="say"><nav class="nav"><span class="who">{e(site['name'])}</span><a href="#calc">Calculator</a><a href="#offer">Prices</a><a href="sample-review.html">Sample review</a><a href="#demo">Demo</a></nav>
-<h1>A {e(site['review_price'])} answer to one question: how much of your support can AI safely handle?</h1>
-<p>Your helpdesk already sells an AI agent. Before you switch it on, find out which tickets it should answer and which it should never touch. The X-ray is free and takes five minutes. For {e(site['review_price'])}, I check the result by hand.</p>
+<h1>A {e(site['review_price'])} answer to one question: is your support worth automating?</h1>
+<p>Start with the free X-ray. In five minutes it estimates how many hours drafted replies could save your team. If the number looks good, I check it by hand for {e(site['review_price'])} and tell you plainly whether to go further.</p>
 <div class="acts">{run}<a class="btn line" href="sample-review.html">See a sample review</a></div>
-<small>For Shopify stores with about 2,500 tickets a month or more. The X-ray never uploads your tickets.</small></div>
+{hero_founding(site)}<small>For Shopify stores with about 2,500 tickets a month or more. The X-ray never uploads your tickets.</small></div>
 <div class="shown">{receipt(site)}</div></header>
 <main>
 {calculator(site, xray)}
