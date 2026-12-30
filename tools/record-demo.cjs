@@ -23,7 +23,7 @@ async function say(text) {
     let c = document.getElementById('demo-caption');
     if (!c) {
       c = document.createElement('div'); c.id = 'demo-caption';
-      c.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:90px;background:#123b2a;color:#fff;display:flex;align-items:center;padding:0 40px;font:600 25px/1.3 "Segoe UI",Arial,"Noto Sans",sans-serif;z-index:99999';
+      c.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:90px;background:#0b0f0d;color:#fff;display:flex;align-items:center;padding:0 40px;font:600 25px/1.3 "Segoe UI",Arial,"Noto Sans",sans-serif;z-index:99999';
       document.body.append(c);
       if (document.getElementById('app')) document.body.style.height = 'calc(100vh - 90px)'; else document.body.style.paddingBottom = '110px';
     }
@@ -39,7 +39,7 @@ async function scrollTo(selector) {
 async function openTicket(id) { await page.click(`nav button[data-id="${id}"]`); await page.waitForSelector('#reply'); }
 async function press(decision) {
   const b = page.locator(`[data-do=${decision}]`);
-  await b.evaluate(e => { e.style.outline = '4px solid #f2c14b'; }); await shot(0.7);
+  await b.evaluate(e => { e.style.outline = '4px solid #00a86b'; }); await shot(0.7);
   await b.click(); await page.waitForSelector('.row span.good');
 }
 const stamp = s => new Date(s * 1000).toISOString().slice(11, 23);

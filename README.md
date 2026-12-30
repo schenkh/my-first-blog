@@ -62,6 +62,8 @@ The 150 sample cases are 50 situations in three languages. 48 of them are delibe
 
 Request types, column names and assumptions come from the Python code, and the tests check that both versions give the same numbers. After changing `taxonomy.py` or `xray.py`, rebuild the page.
 
+The pages use the Schibsted Grotesk typeface (SIL Open Font License), stored in `docs/` so that visitors' browsers contact no other site. The promises under each price are in `site.json`.
+
 ## Auditing a real store
 
 The X-ray runs on your computer and sends nothing anywhere. Use `--map` and `--date-format` for column names and dates it does not recognise.
