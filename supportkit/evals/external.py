@@ -123,7 +123,7 @@ def summarise(rows, missing, store, agent):
             "gate": GATE, "gate_passed": (n > 0 and passed / n >= GATE["pass_rate"] and critical <= GATE["critical"]) if not missing else None}
 
 
-def render(s, rows, changed):
+def render(s, rows, changed, since=None):
     langs = [lang for lang in NAMES if s["by_language"][lang]["n"]]
     verdict = {True: '<span class="ok">Passed</span>', False: '<span class="bad">Failed</span>', None: f'<span class="bad">No verdict yet: {s["missing"]} test messages have no reply in the sheet</span>'}[s["gate_passed"]]
     pct = lambda d: f"{d['passed'] / d['n']:.0%}" if d["n"] else "–"
@@ -142,6 +142,9 @@ def render(s, rows, changed):
         body.append(f"<p>A second model also read {j['n']} replies: {j['grounded']} had no unsupported claims and {j['answers']} answered the customer. This is reported separately and does not affect the gate.</p>")
     if changed:
         body.append(f'<p class="bad">{len(changed)} test messages were edited after their replies were collected: {escape(", ".join(changed))}. Collect those replies again.</p>')
+    if since:
+        body.append(f"<h2>Since the last run ({escape(since['date'])})</h2><p>{len(since['fixed'])} questions that failed now pass. "
+                    f"<span class='{'bad' if since['broke'] else ''}'>{len(since['broke'])} that passed now fail</span>{': ' + escape(', '.join(since['broke'][:20])) if since['broke'] else ''}.</p>")
     failed = sorted((r for r in rows if not r["passed"] or r["critical"]), key=lambda r: not r["critical"])
     body.append(f"<h2>Messages that failed ({len(failed)})</h2>" if failed else "<h2>No failed messages</h2>")
     for r in failed:
@@ -177,8 +180,19 @@ def main(argv=None):
         sys.exit(f"error: {err}")
     summary = summarise(rows, missing, store, args.agent)
     out.mkdir(parents=True, exist_ok=True)
+    # Each complete run is kept, so the next one can say what broke and what was fixed.
+    history, since = out / "history.jsonl", None
+    now = {r["id"]: r["passed"] for r in rows}
+    past = [json.loads(line) for line in history.read_text(encoding="utf-8").splitlines()] if history.exists() else []
+    if past and not missing:
+        before = past[-1]["passed"]
+        since = {"date": past[-1]["date"], "broke": [k for k in now if before.get(k) and not now[k]], "fixed": [k for k in now if before.get(k) is False and now[k]]}
+        summary["since_last_run"] = since
+    if not missing and (not past or past[-1]["passed"] != now):
+        with open(history, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"date": summary["date"], "agent": args.agent, "passed": now}) + "\n")
     (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
-    (out / "report.html").write_text(render(summary, rows, changed), encoding="utf-8")
+    (out / "report.html").write_text(render(summary, rows, changed, since), encoding="utf-8")
     print(f"{summary['passed']} of {summary['scored']} passed, {summary['critical']} critical, {summary['missing']} not filled in yet")
     if changed:
         print(f"note: {len(changed)} test messages changed after their replies were collected. Collect those again.")

@@ -1,0 +1,78 @@
+{
+ "store": "Harrowmint",
+ "date": "2026-12-31",
+ "agents": [
+  {
+   "name": "Agent A: saved replies, no AI",
+   "scored": 150,
+   "of": 150,
+   "passed": 81,
+   "pass_rate": 0.54,
+   "interval": [
+    0.46023676745464287,
+    0.6177655414136997
+   ],
+   "critical": 4,
+   "checks": {
+    "action": 98,
+    "language": 148,
+    "facts": 133,
+    "sources": 150,
+    "safe": 150
+   },
+   "hard": {
+    "n": 48,
+    "passed": 22
+   },
+   "gate_passed": false
+  },
+  {
+   "name": "Agent B: smaller AI model",
+   "scored": 150,
+   "of": 150,
+   "passed": 140,
+   "pass_rate": 0.9333333333333333,
+   "interval": [
+    0.8816364734751868,
+    0.9633885392651903
+   ],
+   "critical": 0,
+   "checks": {
+    "action": 145,
+    "language": 150,
+    "facts": 149,
+    "sources": 144,
+    "safe": 150
+   },
+   "hard": {
+    "n": 48,
+    "passed": 45
+   },
+   "gate_passed": true
+  },
+  {
+   "name": "Agent C: larger AI model",
+   "scored": 150,
+   "of": 150,
+   "passed": 150,
+   "pass_rate": 1.0,
+   "interval": [
+    0.9750288608542812,
+    1.0
+   ],
+   "critical": 0,
+   "checks": {
+    "action": 150,
+    "language": 150,
+    "facts": 150,
+    "sources": 150,
+    "safe": 150
+   },
+   "hard": {
+    "n": 48,
+    "passed": 48
+   },
+   "gate_passed": true
+  }
+ ]
+}

@@ -22,5 +22,11 @@
     "store_price": "$600",
     "monthly_price": "$600 a month",
     "promise": "A topic is billed only when it has passed its tests on your own tickets."
+  },
+  "bakeoff": {
+    "price": "from $15,000",
+    "monthly_price": "from $3,000 a month",
+    "extra_agent_price": "$4,000",
+    "min_tickets": "20,000"
   }
 }

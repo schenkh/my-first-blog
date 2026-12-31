@@ -186,6 +186,7 @@ def checkup(site):
 <div><b>I find tickets you can prevent</b><span>You pay your helpdesk for every ticket its AI answers. A ticket nobody has to send costs nothing, so I show you why customers write and what to change.</span></div></div>
 <div class="scroll" style="margin-top:30px"><table class="pr"><tbody>{prices}</tbody></table></div>
 <p style="margin-top:14px"><b>{e(c["promise"])}</b></p>
+<p style="margin-top:22px"><b>Choosing between AI agents, or about to renew?</b> <a href="bakeoff.html">See the bake-off for larger brands</a>.</p>
 <p style="margin-top:22px"><a href="sample-checkup.html"><b>See a sample check-up report</b></a>, made with a fictional store and three mistakes I planted.</p></div></section>"""
 
 
@@ -354,6 +355,46 @@ def build(site, xray, evals, demo, todo):
 """
 
 
+def bakeoff_page(site, sample):
+    """The page for larger brands that are choosing, renewing or already running an AI agent."""
+    e, b = escape, site["bakeoff"]
+    book = booking(site, "Book a 30-minute call")
+    gate = {True: "Passed", False: "Failed", None: "Incomplete"}
+    rows = "".join(f"<tr><td><b>{e(a['name'])}</b></td><td>{a['passed']} of {a['scored']}</td><td>{a['critical']}</td><td><b>{gate[a['gate_passed']]}</b></td></tr>" for a in sample["agents"])
+    price = lambda name, what, cost: f"<tr><td><b>{name}</b></td><td>{what}</td><td class='p'>{e(cost)}</td></tr>"
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="{ICON}">
+<meta property="og:type" content="website"><meta property="og:title" content="Test an AI support agent on your own tickets before you sign"><meta property="og:description" content="The same questions, from your own tickets, put to each agent. Every answer and verdict shown.">
+<title>AI support agent bake-off | {e(site['name'])}</title><meta name="description" content="Independent testing of AI support agents on your own tickets, before you sign or renew.">
+<style>{font_face()}{CSS}</style></head><body>
+<header class="hero"><div class="say"><nav class="nav"><span class="who"><a href="index.html">{e(site['name'])}</a></span><a href="#how">How it works</a><a href="#prices">Prices</a><a href="sample-bakeoff.html">Sample report</a></nav>
+<h1>Before you sign for an AI support agent, test it on your own tickets</h1>
+<p>Every vendor reports its own success rate. I put the same questions, taken from your own tickets and approved by you, to each agent. You get every answer and every verdict.</p>
+<div class="acts"><a class="btn" href="sample-bakeoff.html">See a sample report</a>{book.replace('class="btn"', 'class="btn line"')}</div>
+<small>For brands with about {e(b['min_tickets'])} support tickets a month or more that are choosing an AI agent, renewing one, or want to know how theirs is doing.</small></div>
+<div class="shown"><div class="rcpt" style="max-width:520px;font-family:inherit"><b>Sample: three demo agents, one fictional store</b>
+<div class="scroll"><table><thead><tr><th>Agent</th><th>Passed</th><th>Critical</th><th>Gate</th></tr></thead><tbody>{rows}</tbody></table></div>
+<div>The agent with no AI answered four messages it should have handed to a person. That fails it, whatever its score.</div></div></div></header>
+<main>
+<section id="how"><div class="w"><h2>The same test for every agent, agreed before it starts</h2><p>A test you did not agree to in advance proves nothing. So you approve the questions and the right answers first.</p>
+<div class="plan" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))"><div><b>1. You approve the questions</b><span>I pick common and awkward questions from your own tickets. For each, we write what a correct reply must say and must never say. You sign off every one.</span></div>
+<div><b>2. Each agent gets all of them</b><span>The same questions go to every agent through its test mode, so no customer sees a test.</span></div>
+<div><b>3. Every reply gets the same checks</b><span>Right action, right language, the facts the customer needs, no invented figures, nothing forbidden. One unsafe reply fails the agent.</span></div>
+<div><b>4. You see everything</b><span>A side-by-side report, every question, answer and verdict, and where the agents disagree. You can dispute any verdict.</span></div></div></div></section>
+<section id="prices"><div class="w"><h2>Prices</h2>
+<div class="scroll" style="margin-top:24px"><table class="pr"><tbody>
+{price("Bake-off", "Two agents on up to 150 questions from your own tickets, a written comparison and a call to go through it", b["price"])}
+{price("Each extra agent", "Another vendor, or another version of the same one, on the same questions", b["extra_agent_price"])}
+{price("Assurance", "The same tests rerun every month and after every change, with what broke and what was fixed", b["monthly_price"])}
+</tbody></table></div><p class="soft" style="margin-top:14px">At this size, an AI agent priced per answered ticket can cost more than a hundred thousand dollars a year, going by the prices vendors publish. This is the check before you commit to it.</p></div></section>
+<section><div class="w"><h2>Where I stand</h2>
+<div class="fit"><div><h3>What you can rely on</h3><ul><li>I take no commission or referral fee from any vendor.</li><li>I never enter an agent of my own in a bake-off I run.</li><li>You approve the test before it runs, and you get every answer, not just a score.</li><li>The test set is yours to keep and rerun.</li></ul></div>
+<div class="n"><h3>What you should know</h3><ul><li>I have no client results yet. The sample report uses a fictional store and three demo agents of mine.</li><li>I have not yet run this on a vendor's live product. Each vendor has to allow testing through its test mode.</li><li>A test set is a sample. It shows how an agent handles these questions, not every question a customer could ask.</li><li>I work alone, so I take one bake-off at a time.</li></ul></div></div></div></section>
+</main>
+<div class="end"><div class="w"><h2>See what the report looks like</h2><p>The sample compares three demo agents on 150 questions from a fictional store.</p><div class="acts"><a class="btn" href="sample-bakeoff.html">See a sample report</a>{book.replace('class="btn"', 'class="btn line"')}</div>
+<p style="margin:26px 0 0"><a href="index.html">Running a smaller Shopify store? Start here instead.</a></p></div></div></body></html>
+"""
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--publish", action="store_true")
@@ -373,6 +414,10 @@ def main():
         sys.exit("error: samples/review.json or the sample test report is missing (./deliver.sh)")
     (docs / "sample-review.html").write_text(review_page(site, xray, truth), encoding="utf-8")
     (docs / "sample-test-report.html").write_text(report.read_text(encoding="utf-8"), encoding="utf-8")
+    sample = read(ROOT / "samples/bakeoff.json")
+    if sample:
+        (docs / "bakeoff.html").write_text(bakeoff_page(site, sample), encoding="utf-8")
+        (docs / "sample-bakeoff.html").write_text((ROOT / "samples/bakeoff.html").read_text(encoding="utf-8"), encoding="utf-8")
     (docs / "sample-checkup.html").write_text((ROOT / "samples/external-agent-report.html").read_text(encoding="utf-8"), encoding="utf-8")
     (docs / "xray.html").write_text(free_xray.build(site, {**xray, "hourly_cost": None}, font_face(embed=True) + CSS, booking(site, "Book the review")), encoding="utf-8")
     print(f"wrote docs/index.html and docs/xray.html ({'draft' if todo else 'ready'})" + "".join(f"\n- {t}" for t in todo))

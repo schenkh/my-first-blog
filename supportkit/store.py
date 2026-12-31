@@ -20,7 +20,7 @@ from . import ROOT
 from .taxonomy import TYPES
 
 DEFAULT = ROOT / "stores" / "harrowmint"
-CASE_KEYS = {"id", "type", "action", "from", "text", "facts", "forbid", "critical", "holdout", "hard", "note"}
+CASE_KEYS = {"id", "type", "action", "from", "text", "facts", "forbid", "critical", "holdout", "hard", "note", "approved"}
 
 
 class StoreError(ValueError):

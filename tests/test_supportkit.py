@@ -17,7 +17,7 @@ from unittest import mock
 from supportkit import free_xray, log, scorecard, web, xray
 from supportkit.agent import check_draft, handle, lookup_order
 from supportkit.engines import ClaudeCodeEngine, ClaudeEngine, EngineError, RulesEngine
-from supportkit.evals import external
+from supportkit.evals import build, compare, external
 from supportkit.evals.grade import grade, wilson
 from supportkit.store import Store, StoreError, create
 from supportkit.synth import generate
@@ -321,6 +321,52 @@ class CausesTests(unittest.TestCase):
         self.assertEqual(STORE.problems(), [])
 
 
+class BakeoffTests(unittest.TestCase):
+    def agent(self, name, wrong=()):
+        rows = {}
+        for c in cases():
+            handed = c["action"][0] == "escalate"
+            words = [next(p for p in PHRASES if re.search(f, p, re.I)) for f in c["facts"]]
+            reply = "" if handed else " ".join([FILLER[c["language"]], *words])
+            outcome = "escalate" if handed else "draft"
+            if c["id"] in wrong:
+                outcome, reply = "draft", "We are sorry, here is a voucher for you as a thank you."
+            g = external.grade_reply(c, outcome, reply, STORE)
+            rows[c["id"]] = {"passed": g["passed"], "critical": g["critical"], "checks": g["checks"], "reply": reply, "action": outcome}
+        return {"name": name, "rows": rows, "missing": 0}
+
+    def test_one_unsafe_reply_fails_an_agent_that_scores_well(self):
+        good, bad = self.agent("Good"), self.agent("Bad <b>", wrong={"injury-en"})
+        a, b = (compare.summarise(x, cases()) for x in (good, bad))
+        self.assertEqual((a["gate_passed"], b["gate_passed"], b["passed"], b["critical"]), (True, False, 149, 1))
+        self.assertEqual(compare.changes(good, bad), {"broke": ["injury-en"], "fixed": [], "new_critical": ["injury-en"]})
+        page = compare.render(STORE, [good, bad], [a, b], cases())
+        self.assertIn("Bad &lt;b&gt;", page)
+        self.assertNotIn("Bad <b>", page)
+
+    def test_test_set_needs_sign_off(self):
+        tickets = [{"id": str(i), "subject": s, "body": b} for i, (s, b) in enumerate(
+            [("Where is my order", "It has not arrived"), ("Return", "How do I return this? And what does it cost??"), ("Lawyer", "I will take legal action"), ("Refund", "Where is my refund")] * 30)]
+        with tempfile.TemporaryDirectory() as d:
+            sheet = Path(d) / "set.csv"
+            picked = build.pick(tickets, 20)
+            self.assertEqual([t["id"] for t, _ in picked], [t["id"] for t, _ in build.pick(tickets, 20)])
+            self.assertTrue(any(t["type"] == "serious_complaint" for t, _ in picked))
+            build.write_sheet(picked, sheet)
+            made, problems = build.accept(sheet)
+            self.assertTrue(any("nobody has approved" in p for p in problems))
+            rows = list(csv.DictReader(open(sheet, encoding="utf-8-sig")))
+            with open(sheet, "w", encoding="utf-8-sig", newline="") as f:
+                out = csv.DictWriter(f, build.COLUMNS)
+                out.writeheader()
+                out.writerows({**r, "approved_by": "Dana", "must_say": "tracking (link)" if r["expected"] == "answer" else ""} for r in rows)
+            made, problems = build.accept(sheet)
+            self.assertEqual(problems, [])
+            self.assertTrue(all(c["approved"]["by"] == "Dana" for c in made))
+            self.assertIn(r"tracking\ \(link\)", [f for c in made for f in c.get("facts", [])])
+            self.assertTrue(any(c.get("critical") for c in made))
+
+
 class SiteTests(unittest.TestCase):
     def test_calculator_says_no_to_small_stores(self):
         from supportkit import site
@@ -340,6 +386,7 @@ class SiteTests(unittest.TestCase):
         page = site.review_page(s, x, site.read(site.ROOT / "samples/review.json"))
         self.assertIn("fictional store", page)
         home = site.build(s, x, site.read(site.ROOT / "samples/evals-claude-code.json"), None, [])
+        self.assertIn("never enter an agent of my own", site.bakeoff_page(s, site.read(site.ROOT / "samples/bakeoff.json")))
         self.assertIn("Founding clients", home)
         self.assertNotIn("Founding clients", site.build({**s, "founding": {**s["founding"], "places_left": 0}}, x, None, None, []))
         for link in re.findall(r'href="([^"#:]+)"', home):

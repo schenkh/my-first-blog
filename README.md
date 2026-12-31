@@ -68,6 +68,23 @@ Git ignores every folder in `stores/` except the fictional one, so client data i
 
 Write the store changes you recommend in `causes.json`, one per request type, with a status of Proposed, Agreed or Done. The scorecard shows them next to that month's ticket counts. `stores/harrowmint/causes.json` shows the format.
 
+### A bake-off for larger brands
+
+`docs/bakeoff.html` is the page for brands choosing, renewing or already running an AI agent. The work behind it:
+
+```sh
+python3 -m supportkit.evals.build pick export.csv --store stores/acme --n 60     # choose questions from their tickets
+python3 -m supportkit.evals.build accept stores/acme/test-set.csv --store stores/acme   # only after the client approved every row
+python3 -m supportkit.evals.external sheet --store stores/acme --sheet runs/evals/acme/vendor-a.csv   # one sheet per agent
+python3 -m supportkit.evals.compare --store stores/acme --agent "Vendor A=runs/evals/acme/vendor-a.csv" --agent "Vendor B=runs/evals/acme/vendor-b.csv"
+```
+
+- `build accept` refuses any row without a name in `approved_by`, so the client has agreed to every question and expected answer before an agent is tested.
+- `compare` takes two or more agents. With exactly two it also lists what broke and what was fixed, which is the monthly assurance report when both are the same agent on different dates.
+- `external grade` keeps each complete run in `history.jsonl` and reports what changed since the last one.
+- Replies are still collected by hand from each agent's test mode. Automatic collection is not built.
+- `samples/bakeoff.html` compares the three demo agents in this repository on the fictional store. Remake it with `compare` after rerunning those test runs.
+
 ### Testing the client's own AI agent
 
 The agent inside a client's helpdesk cannot be run from here, so its replies are collected by hand and then graded with the same checks.
