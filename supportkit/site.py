@@ -339,7 +339,7 @@ def build(site, xray, evals, demo, todo):
 <div class="proof" style="margin-top:clamp(52px,7vw,100px)"><div class="w"><h2>Your tickets never leave your computer. Check it yourself.</h2><p>You do not know me, so the X-ray is built to need no trust at all.</p>
 <div class="three"><div><b>Turn off your internet</b><span>Open the X-ray, disconnect, then choose your file. It still works, because nothing is sent.</span></div>
 <div><b>Watch the network</b><span>Press F12 and open the Network tab. Choose your file. No request appears.</span></div>
-<div><b>Read the code</b><span>It is one public file. At the very top, it tells your browser to block every connection. <a href="https://github.com/schenkh/my-first-blog/blob/master/docs/xray.html">See it on GitHub</a>.</span></div></div></div></div>
+<div><b>Read the code</b><span>It is one public file. At the very top, it tells your browser to block every connection. <a href="https://github.com/schenkh/x-ray/blob/master/docs/xray.html">See it on GitHub</a>.</span></div></div></div></div>
 <main>
 {video}
 <section><div class="w two"><div><h2>Nothing reaches a customer without your team</h2><p>Each ticket arrives sorted, with a reply already drafted from your own policies. The draft shows its sources, and automatic checks flag any figure that is not in them.</p><p>One click approves it. Edits and rejections are counted, so you can see where the drafts fall short.</p></div>
